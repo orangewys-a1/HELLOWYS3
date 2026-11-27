@@ -1,427 +1,889 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="ko">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Hello VIBE. Hello WYS. | 앱 모음</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet" />
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>횡성군청 구내식당 실별 인원 체크·예약 시스템</title>
   <style>
     :root {
-      --bg: #f6f8fc;
-      --panel: #ffffff;
-      --band: #0b1f4b;
-      --ink: #0b1630;
-      --muted: #55607a;
-      --line: #d5dbe8;
-      --acc: #e0115f;
-      --soft-acc: #fde7ef;
+      --bg: #f4f6f9;
+      --surface: #ffffff;
+      --border: #e2e8f0;
+      --text: #1e293b;
+      --text-muted: #64748b;
+      --primary: #1d4ed8;
+      --primary-hover: #1e40af;
+      --primary-light: #eff6ff;
+      --success: #059669;
+      --success-light: #ecfdf5;
+      --warn: #d97706;
+      --warn-light: #fffbeb;
+      --danger: #dc2626;
+      --danger-light: #fef2f2;
+      --radius: 16px;
+      --shadow: 0 4px 20px rgba(15, 23, 42, 0.06);
     }
-    * { box-sizing: border-box; }
-    body {
+
+    * {
+      box-sizing: border-box;
       margin: 0;
-      min-height: 100vh;
-      background: var(--bg);
-      color: var(--ink);
-      font-family: "Noto Sans KR", -apple-system, BlinkMacSystemFont, sans-serif;
-      line-height: 1.55;
-      display: flex;
-      flex-direction: column;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Pretendard", "Malgun Gothic", sans-serif;
     }
-    .wrap {
-      max-width: 960px;
-      width: 100%;
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      padding: 28px 16px 64px;
+    }
+
+    .container {
+      max-width: 920px;
       margin: 0 auto;
     }
-    /* 헤더 */
-    header {
-      background: var(--band);
-      color: #ffffff;
-      padding: 32px 20px;
-      border-bottom: 1px solid var(--line);
+
+    .header-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      box-shadow: var(--shadow);
+      margin-bottom: 20px;
     }
-    .header-inner {
+
+    .top-badges {
       display: flex;
-      align-items: center;
-      justify-content: space-between;
       flex-wrap: wrap;
-      gap: 20px;
-    }
-    .header-brand {
-      display: flex;
       align-items: center;
-      gap: 18px;
+      gap: 8px;
+      margin-bottom: 10px;
     }
-    .avatar-circle {
-      position: relative;
-      width: 74px;
-      height: 74px;
-      flex-shrink: 0;
-      border-radius: 50%;
-      background: #ffffff;
-      border: 3px solid #ffd6e6;
-      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
-      overflow: hidden;
-      display: flex;
+
+    .badge {
+      display: inline-flex;
       align-items: center;
-      justify-content: center;
-    }
-    .avatar-circle img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      object-position: center top;
-      display: block;
-    }
-    .avatar-fallback {
-      font-size: 34px;
-      line-height: 1;
-      display: none;
-    }
-    .brand-tag {
-      display: inline-block;
-      font-size: 12px;
+      gap: 6px;
+      font-size: 0.8rem;
       font-weight: 700;
-      color: #ffd6e6;
-      background: rgba(224, 17, 95, 0.25);
-      border: 1px solid rgba(255, 214, 230, 0.35);
-      padding: 3px 10px;
-      border-radius: 99px;
-      margin-bottom: 8px;
+      padding: 4px 11px;
+      border-radius: 999px;
     }
+
+    .badge-info {
+      background: var(--primary-light);
+      color: var(--primary);
+    }
+
+    .badge-open {
+      background: var(--success-light);
+      color: var(--success);
+    }
+
+    .badge-closed {
+      background: var(--danger-light);
+      color: var(--danger);
+    }
+
     h1 {
-      margin: 0 0 6px;
-      font-size: 28px;
-      font-weight: 900;
-      letter-spacing: -0.3px;
+      font-size: 1.55rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin-bottom: 6px;
     }
-    header p {
-      margin: 0;
-      color: #dbe4fa;
-      font-size: 15px;
+
+    .subtitle {
+      color: var(--text-muted);
+      font-size: 0.94rem;
+      margin-bottom: 16px;
     }
-    /* 메인 영역 */
-    main {
-      flex: 1;
-      padding: 32px 20px 56px;
-    }
-    .board-controls {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
       gap: 12px;
-      margin-bottom: 18px;
     }
-    .filter-group {
+
+    @media (max-width: 760px) {
+      .summary-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    .summary-box {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+    }
+
+    .summary-label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .summary-val {
+      font-size: 1.3rem;
+      font-weight: 800;
+      margin-top: 2px;
+    }
+
+    .progress-wrap {
+      margin-top: 14px;
+    }
+
+    .progress-meta {
       display: flex;
+      justify-content: space-between;
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    .progress-track {
+      height: 12px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--primary);
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px 24px;
+      box-shadow: var(--shadow);
+      margin-bottom: 20px;
+    }
+
+    .card-title {
+      font-size: 1.08rem;
+      font-weight: 800;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
       flex-wrap: wrap;
       gap: 8px;
     }
-    .filter-btn {
-      border: 1px solid var(--line);
-      background: var(--panel);
-      color: var(--muted);
-      padding: 7px 14px;
-      border-radius: 99px;
-      font-size: 13px;
-      font-weight: 700;
-      cursor: pointer;
-      font-family: inherit;
+
+    .room-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
+
+    @media (max-width: 760px) {
+      .room-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .room-card {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      background: #f8fafc;
       transition: all 0.15s ease;
     }
-    .filter-btn:hover {
-      border-color: var(--band);
-      color: var(--ink);
+
+    .room-card.selected {
+      border-color: var(--primary);
+      background: var(--primary-light);
     }
-    .filter-btn.active {
-      background: var(--band);
-      color: #ffffff;
-      border-color: var(--band);
+
+    .room-name {
+      font-size: 1rem;
+      font-weight: 800;
+      margin-bottom: 4px;
     }
-    .search-box {
-      min-width: 220px;
-      flex: 0 1 280px;
+
+    .room-desc {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      margin-bottom: 10px;
     }
-    .search-box input {
-      width: 100%;
-      padding: 9px 14px;
-      border: 1px solid var(--line);
-      border-radius: 10px;
-      font-size: 14px;
-      font-family: inherit;
-      background: var(--panel);
-      color: var(--ink);
-      outline: none;
+
+    .room-count {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--primary);
     }
-    .search-box input:focus {
-      border-color: var(--acc);
-    }
-    .board-meta {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 14px;
-      font-size: 13px;
-      color: var(--muted);
-      font-weight: 500;
-    }
-    .grid {
+
+    .form-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(275px, 1fr));
-      gap: 18px;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
     }
-    .card {
+
+    @media (max-width: 640px) {
+      .form-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    label.field-label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    input[type="text"],
+    input[type="number"],
+    select {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 0.94rem;
+      background: #ffffff;
+      color: var(--text);
+    }
+
+    input:focus,
+    select:focus {
+      outline: none;
+      border-color: var(--primary);
+    }
+
+    .test-bar {
       display: flex;
-      flex-direction: column;
+      flex-wrap: wrap;
+      align-items: center;
       justify-content: space-between;
-      background: var(--panel);
-      border: 1px solid var(--line);
-      border-radius: 14px;
-      padding: 22px;
-      text-decoration: none;
-      color: inherit;
-      box-shadow: 0 4px 14px -10px rgba(11, 31, 75, 0.22);
-      transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+      gap: 10px;
+      background: var(--warn-light);
+      border: 1px solid #fde68a;
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-bottom: 16px;
+      font-size: 0.86rem;
     }
-    a.card:hover {
-      transform: translateY(-3px);
-      border-color: var(--acc);
-      box-shadow: 0 12px 24px -14px rgba(11, 31, 75, 0.32);
-    }
-    .card-top {
+
+    .test-controls {
       display: flex;
-      justify-content: space-between;
+      flex-wrap: wrap;
       align-items: center;
       gap: 8px;
-      margin-bottom: 12px;
     }
-    .badge {
-      display: inline-block;
-      font-size: 12px;
-      font-weight: 700;
-      color: var(--acc);
-      background: var(--soft-acc);
-      padding: 4px 10px;
-      border-radius: 99px;
-      width: fit-content;
-    }
-    .badge.new {
-      background: var(--band);
-      color: #ffffff;
-    }
-    .path-tag {
-      font-size: 12px;
-      color: var(--muted);
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-    }
-    .card h2 {
-      margin: 0 0 8px;
-      font-size: 19px;
-      font-weight: 700;
-    }
-    .card p {
-      margin: 0 0 18px;
-      color: var(--muted);
-      font-size: 14px;
-    }
-    .go {
-      font-size: 14px;
-      font-weight: 700;
-      color: var(--acc);
-    }
-    .empty-state {
-      grid-column: 1 / -1;
-      text-align: center;
-      padding: 44px 20px;
-      background: var(--panel);
-      border: 1px dashed var(--line);
-      border-radius: 14px;
-      color: var(--muted);
-      display: none;
-    }
-    footer {
-      background: #ffffff;
-      border-top: 1px solid var(--line);
-      padding: 20px;
-      color: var(--muted);
-      font-size: 13px;
-    }
-    .footer-inner {
+
+    .btn-row {
       display: flex;
-      justify-content: space-between;
       flex-wrap: wrap;
       gap: 10px;
     }
-    footer a {
-      color: var(--ink);
-      text-decoration: none;
-      font-weight: 600;
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: all 0.15s ease;
     }
-    footer a:hover {
-      color: var(--acc);
+
+    .btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--primary-hover);
+    }
+
+    .btn-secondary {
+      background: #f1f5f9;
+      color: var(--text);
+      border-color: var(--border);
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      background: #e2e8f0;
+    }
+
+    .btn-danger-outline {
+      background: #ffffff;
+      color: var(--danger);
+      border-color: #fecaca;
+    }
+
+    .btn-danger-outline:hover:not(:disabled) {
+      background: var(--danger-light);
+    }
+
+    .btn-sm {
+      padding: 6px 11px;
+      font-size: 0.8rem;
+      border-radius: 8px;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+      background: #ffffff;
+    }
+
+    th, td {
+      padding: 11px 12px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    th {
+      background: #f8fafc;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    .empty-row {
+      text-align: center;
+      color: var(--text-muted);
+      padding: 22px;
+    }
+
+    .download-box {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .download-info h3 {
+      font-size: 1rem;
+      font-weight: 800;
+      margin-bottom: 4px;
+    }
+
+    .download-info p {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(16px);
+      background: #0f172a;
+      color: #ffffff;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.2s ease;
+      z-index: 1000;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
     }
   </style>
 </head>
 <body>
-  <header>
-    <div class="wrap header-inner">
-      <div class="header-brand">
-        <div class="avatar-circle" title="ESTHER WOO 아바타">
-          <img
-            src="./avatar1.png"
-            alt="예슬쌤 사용자 아바타"
-            onerror="this.style.display='none'; this.nextElementSibling.style.display='inline-block';"
-          />
-          <span class="avatar-fallback" aria-hidden="true">👩‍🏫</span>
+  <div class="container">
+    <!-- 상단 현황 헤더 -->
+    <header class="header-card">
+      <div class="top-badges">
+        <span class="badge badge-info">횡성군청 구내식당</span>
+        <span id="windowStatusBadge" class="badge badge-closed">예약 시간 확인 중</span>
+        <span class="badge badge-info">예약 가능: 09:00 ~ 11:30</span>
+        <span class="badge badge-info">총 제한: 150명</span>
+      </div>
+      <h1>구내식당 실별 인원 체크·예약 시스템</h1>
+      <p class="subtitle">실별 예약 현황을 확인하고 오전 9:00부터 오전 11:30까지 총 150명 한도 내에서 식사 인원을 예약하세요.</p>
+
+      <div class="summary-grid">
+        <div class="summary-box">
+          <div class="summary-label">현재 예약 인원</div>
+          <div class="summary-val" id="totalReserved">0명</div>
         </div>
+        <div class="summary-box">
+          <div class="summary-label">남은 예약 가능 인원</div>
+          <div class="summary-val" id="remainingQuota">150명</div>
+        </div>
+        <div class="summary-box">
+          <div class="summary-label">예약 건수</div>
+          <div class="summary-val" id="bookingCount">0건</div>
+        </div>
+        <div class="summary-box">
+          <div class="summary-label">현재 기준 시각</div>
+          <div class="summary-val" id="clockDisplay" style="font-size: 1.08rem;">--:--</div>
+        </div>
+      </div>
+
+      <div class="progress-wrap">
+        <div class="progress-meta">
+          <span>전체 150명 정원 대비 점유율</span>
+          <span id="occupancyPct">0%</span>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill" id="occupancyBar" style="width: 0%;"></div>
+        </div>
+      </div>
+    </header>
+
+    <!-- 1. 실별 인원 체크 -->
+    <section class="card" aria-label="실별 인원 체크">
+      <div class="card-title">
+        <span>1. 실별 인원 체크</span>
+        <span style="font-size: 0.82rem; color: var(--text-muted); font-weight: 600;">카드를 클릭하면 아래 예약 폼의 '실 선택'에 자동 반영됩니다</span>
+      </div>
+      <div class="room-grid" id="roomGrid"></div>
+    </section>
+
+    <!-- 2. 예약 등록 폼 -->
+    <section class="card" aria-label="식사 예약 등록">
+      <div class="card-title">2. 구내식당 예약 등록</div>
+
+      <div class="test-bar">
         <div>
-          <span class="brand-tag">HELLO VIBE · AI 실습 너무 쉽죠?</span>
-          <h1>Hello WYS</h1>
-          <p>AI·SW 강사 ESTHER WOO의 실습 웹앱 게시판 모음입니다.</p>
+          <strong>예약 시간 테스트 모드:</strong> 실제 시각(09:00~11:30) 외 시간대에서도 테스트할 수 있도록 가상 시각을 지정할 수 있습니다.
         </div>
-      </div>
-    </div>
-  </header>
-
-  <main>
-    <div class="wrap">
-      <div class="board-controls">
-        <div class="filter-group" role="group" aria-label="카테고리 필터">
-          <button class="filter-btn active" data-category="all">전체</button>
-          <button class="filter-btn" data-category="도구">도구</button>
-          <button class="filter-btn" data-category="수업·발표">수업·발표</button>
-          <button class="filter-btn" data-category="추첨·편성">추첨·편성</button>
-          <button class="filter-btn" data-category="정산·견적">정산·견적</button>
-          <button class="filter-btn" data-category="문서·글쓰기">문서·글쓰기</button>
-        </div>
-        <div class="search-box">
-          <input type="search" id="search-input" placeholder="앱 이름이나 기능 검색..." />
+        <div class="test-controls">
+          <select id="simMode" style="width: auto; padding: 6px 10px; font-size: 0.84rem;">
+            <option value="live" selected>실시간 시계 사용</option>
+            <option value="custom">임의 시각 고정</option>
+          </select>
+          <input type="time" id="simTimeInput" value="10:15" style="padding: 5px 8px; border: 1px solid var(--border); border-radius: 8px; font-size: 0.84rem;" />
+          <button type="button" id="setWindowPresetBtn" class="btn btn-secondary btn-sm">10:15(가능) 세팅</button>
         </div>
       </div>
 
-      <div class="board-meta">
-        <span id="app-count">총 5개의 웹앱</span>
-        <span>폴더 1개 = 웹앱 1개</span>
+      <form id="bookingForm">
+        <div class="form-grid">
+          <div>
+            <label class="field-label" for="roomSelect">실(구역) 선택</label>
+            <select id="roomSelect" required></select>
+          </div>
+          <div>
+            <label class="field-label" for="headcountInput">예약 인원 (명)</label>
+            <input type="number" id="headcountInput" min="1" max="150" value="1" required />
+          </div>
+          <div>
+            <label class="field-label" for="deptInput">부서 / 소속</label>
+            <input type="text" id="deptInput" placeholder="예: 기획감사실, 총무과, 방문객" required />
+          </div>
+          <div>
+            <label class="field-label" for="nameInput">예약자명</label>
+            <input type="text" id="nameInput" placeholder="예: 홍길동" required />
+          </div>
+        </div>
+
+        <div class="btn-row" style="margin-top: 16px;">
+          <button type="submit" id="submitBookingBtn" class="btn btn-primary">예약 등록하기</button>
+          <button type="button" id="addSampleBookingBtn" class="btn btn-secondary">샘플 예약 추가</button>
+          <button type="button" id="clearBookingsBtn" class="btn btn-danger-outline">전체 예약 초기화</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- 3. 예약 현황 목록 -->
+    <section class="card" aria-label="예약 내역">
+      <div class="card-title">
+        <span>3. 예약 현황 내역</span>
+        <span id="tableCountLabel" style="font-size: 0.85rem; color: var(--text-muted); font-weight: 600;">총 0건</span>
       </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>예약시각</th>
+              <th>실(구역)</th>
+              <th>부서/소속</th>
+              <th>예약자</th>
+              <th>인원</th>
+              <th>관리</th>
+            </tr>
+          </thead>
+          <tbody id="bookingTableBody"></tbody>
+        </table>
+      </div>
+    </section>
 
-      <div class="grid" id="app-grid">
-        <a class="card" href="./split/" data-category="정산·견적" data-title="간단 견적·정산 계산기 분할 금액 부가세 인원 정산 안내 문구">
-          <div>
-            <div class="card-top">
-              <span class="badge new">NEW · 정산·견적</span>
-              <span class="path-tag">/split/</span>
-            </div>
-            <h2>간단 견적·정산 계산기</h2>
-            <p>항목별 금액이나 총액과 인원 수를 입력해 항목별 분할 금액, 부가세, 1인당 정산 금액과 안내 문구를 계산합니다.</p>
-          </div>
-          <span class="go">앱 열기 →</span>
-        </a>
-
-        <a class="card" href="./qr/" data-category="도구" data-title="QR 만들기·읽기 qr 링크 이미지 생성 리더기 스캔">
-          <div>
-            <div class="card-top">
-              <span class="badge">도구</span>
-              <span class="path-tag">/qr/</span>
-            </div>
-            <h2>QR 만들기·읽기</h2>
-            <p>글이나 링크를 QR 코드로 만들고, 카메라나 이미지로 QR을 읽는 웹앱입니다.</p>
-          </div>
-          <span class="go">앱 열기 →</span>
-        </a>
-
-        <a class="card" href="./timer/" data-category="수업·발표" data-title="발표·수업 타이머 시간 프리셋 알림음">
-          <div>
-            <div class="card-top">
-              <span class="badge">수업·발표</span>
-              <span class="path-tag">/timer/</span>
-            </div>
-            <h2>발표·수업 타이머</h2>
-            <p>분·초 설정과 프리셋, 남은 시간 색상 알림, 종료 알림음을 지원하는 타이머입니다.</p>
-          </div>
-          <span class="go">앱 열기 →</span>
-        </a>
-
-        <a class="card" href="./pick/" data-category="추첨·편성" data-title="랜덤 뽑기 팀 나누기 조편성 추첨">
-          <div>
-            <div class="card-top">
-              <span class="badge">추첨·편성</span>
-              <span class="path-tag">/pick/</span>
-            </div>
-            <h2>랜덤 뽑기 &amp; 팀 나누기</h2>
-            <p>목록을 붙여넣어 당첨자를 뽑거나 원하는 팀 수로 조를 나누는 웹앱입니다.</p>
-          </div>
-          <span class="go">앱 열기 →</span>
-        </a>
-
-        <a class="card" href="./counter/" data-category="문서·글쓰기" data-title="글자 수·바이트 계산기 공백 단어 줄">
-          <div>
-            <div class="card-top">
-              <span class="badge">문서·글쓰기</span>
-              <span class="path-tag">/counter/</span>
-            </div>
-            <h2>글자 수·바이트 계산기</h2>
-            <p>공백 포함/제외 글자 수, 단어 수, 줄 수, 바이트 수를 실시간으로 확인하는 웹앱입니다.</p>
-          </div>
-          <span class="go">앱 열기 →</span>
-        </a>
-
-        <div class="empty-state" id="empty-state">
-          조건에 맞는 웹앱이 없습니다. 검색어나 필터를 다시 선택해 보세요.
+    <!-- 4. 하단 파일 다운로드 영역 -->
+    <section class="card" aria-label="예약 사항 파일 다운로드">
+      <div class="download-box">
+        <div class="download-info">
+          <h3>예약 사항 파일 다운로드</h3>
+          <p>현재 등록된 실별 인원 체크 및 예약 내역을 엑셀 호환 CSV 또는 JSON 파일로 내려받을 수 있습니다.</p>
+        </div>
+        <div class="btn-row">
+          <button type="button" id="downloadCsvBtn" class="btn btn-primary">CSV 파일 다운로드</button>
+          <button type="button" id="downloadJsonBtn" class="btn btn-secondary">JSON 파일 다운로드</button>
         </div>
       </div>
-    </div>
-  </main>
+    </section>
+  </div>
 
-  <footer>
-    <div class="wrap footer-inner">
-      <span>© Hello WYS · 사이트 웹앱 게시판</span>
-      <span>문의: <a href="mailto:orangewys@naver.com">orangewys@naver.com</a></span>
-    </div>
-  </footer>
+  <div id="toast" class="toast"></div>
 
   <script>
-    const filterBtns = document.querySelectorAll(".filter-btn");
-    const searchInput = document.getElementById("search-input");
-    const cards = document.querySelectorAll("#app-grid .card");
-    const appCount = document.getElementById("app-count");
-    const emptyState = document.getElementById("empty-state");
+    const MAX_TOTAL_QUOTA = 150;
+    const OPEN_MINUTES = 9 * 60;       // 09:00 = 540분
+    const CLOSE_MINUTES = 11 * 60 + 30; // 11:30 = 690분
+    const STORAGE_KEY = 'hoengseong_cafeteria_bookings_v1';
 
-    let activeCategory = "all";
+    const ROOMS = [
+      { id: 'main-hall', name: '본관 구내식당 홀', desc: '일반 배식 및 좌석 구역' },
+      { id: 'annex-hall', name: '별관 단체·회의실', desc: '부서·팀 단위 식사 구역' },
+      { id: 'lounge-room', name: '다목적실·가족석', desc: '소규모·방문객 여유 좌석' }
+    ];
 
-    function filterCards() {
-      const keyword = searchInput.value.trim().toLowerCase();
-      let visibleCount = 0;
+    const toastEl = document.getElementById('toast');
+    let toastTimer = null;
 
-      cards.forEach((card) => {
-        const category = card.dataset.category || "";
-        const searchText = (card.dataset.title + " " + card.textContent).toLowerCase();
+    function showToast(msg) {
+      toastEl.textContent = msg;
+      toastEl.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2300);
+    }
 
-        const matchesCategory = activeCategory === "all" || category === activeCategory;
-        const matchesKeyword = !keyword || searchText.includes(keyword);
+    function loadBookings() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        const parsed = raw ? JSON.parse(raw) : [];
+        return Array.isArray(parsed) ? parsed : [];
+      } catch (_) {
+        return [];
+      }
+    }
 
-        if (matchesCategory && matchesKeyword) {
-          card.style.display = "flex";
-          visibleCount++;
-        } else {
-          card.style.display = "none";
+    function saveBookings(items) {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+      } catch (_) {
+        showToast('브라우저 저장소 저장 중 오류가 발생했습니다.');
+      }
+    }
+
+    function getActiveMinutes() {
+      const mode = document.getElementById('simMode').value;
+      if (mode === 'custom') {
+        const val = document.getElementById('simTimeInput').value || '10:00';
+        const [hh, mm] = val.split(':').map(Number);
+        return (hh || 0) * 60 + (mm || 0);
+      }
+      const now = new Date();
+      return now.getHours() * 60 + now.getMinutes();
+    }
+
+    function formatMinutes(mins) {
+      const h = String(Math.floor(mins / 60)).padStart(2, '0');
+      const m = String(mins % 60).padStart(2, '0');
+      return `${h}:${m}`;
+    }
+
+    function isBookingTimeOpen() {
+      const mins = getActiveMinutes();
+      return mins >= OPEN_MINUTES && mins <= CLOSE_MINUTES;
+    }
+
+    function initRoomControls() {
+      const roomGrid = document.getElementById('roomGrid');
+      const roomSelect = document.getElementById('roomSelect');
+
+      roomGrid.innerHTML = ROOMS.map((room, idx) => `
+        <div class="room-card ${idx === 0 ? 'selected' : ''}" data-room-id="${room.id}">
+          <div class="room-name">${room.name}</div>
+          <div class="room-desc">${room.desc}</div>
+          <div class="room-count" id="roomCount-${room.id}">예약 0명</div>
+        </div>
+      `).join('');
+
+      roomSelect.innerHTML = ROOMS.map(room => `
+        <option value="${room.id}">${room.name}</option>
+      `).join('');
+
+      roomGrid.querySelectorAll('.room-card').forEach(card => {
+        card.addEventListener('click', () => {
+          const rid = card.dataset.roomId;
+          roomSelect.value = rid;
+          highlightSelectedRoom(rid);
+        });
+      });
+
+      roomSelect.addEventListener('change', () => {
+        highlightSelectedRoom(roomSelect.value);
+      });
+    }
+
+    function highlightSelectedRoom(rid) {
+      document.querySelectorAll('.room-card').forEach(card => {
+        card.classList.toggle('selected', card.dataset.roomId === rid);
+      });
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function renderAll() {
+      const bookings = loadBookings();
+      const totalReserved = bookings.reduce((sum, b) => sum + Number(b.headcount || 0), 0);
+      const remaining = Math.max(0, MAX_TOTAL_QUOTA - totalReserved);
+      const pct = Math.min(100, Math.round((totalReserved / MAX_TOTAL_QUOTA) * 100));
+
+      document.getElementById('totalReserved').textContent = `${totalReserved}명`;
+      document.getElementById('remainingQuota').textContent = `${remaining}명`;
+      document.getElementById('bookingCount').textContent = `${bookings.length}건`;
+      document.getElementById('occupancyPct').textContent = `${pct}%`;
+      document.getElementById('occupancyBar').style.width = `${pct}%`;
+      document.getElementById('tableCountLabel').textContent = `총 ${bookings.length}건`;
+
+      const activeMins = getActiveMinutes();
+      const isOpen = isBookingTimeOpen();
+      document.getElementById('clockDisplay').textContent = formatMinutes(activeMins);
+
+      const badge = document.getElementById('windowStatusBadge');
+      if (isOpen) {
+        badge.textContent = '현재 예약 가능 시간 (09:00~11:30)';
+        badge.className = 'badge badge-open';
+      } else {
+        badge.textContent = '예약 마감/대기 시간 (09:00~11:30 가능)';
+        badge.className = 'badge badge-closed';
+      }
+
+      const submitBtn = document.getElementById('submitBookingBtn');
+      submitBtn.disabled = !isOpen || remaining <= 0;
+
+      // 실별 인원 업데이트
+      const roomTotals = {};
+      ROOMS.forEach(r => { roomTotals[r.id] = 0; });
+      bookings.forEach(b => {
+        roomTotals[b.roomId] = (roomTotals[b.roomId] || 0) + Number(b.headcount || 0);
+      });
+      ROOMS.forEach(r => {
+        const countEl = document.getElementById(`roomCount-${r.id}`);
+        if (countEl) {
+          countEl.textContent = `현재 예약 ${roomTotals[r.id] || 0}명`;
         }
       });
 
-      appCount.textContent = `총 ${visibleCount}개의 웹앱`;
-      emptyState.style.display = visibleCount === 0 ? "block" : "none";
+      // 테이블 렌더
+      const tbody = document.getElementById('bookingTableBody');
+      if (bookings.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="6" class="empty-row">등록된 예약 내역이 없습니다.</td></tr>';
+        return;
+      }
+
+      const roomNameMap = Object.fromEntries(ROOMS.map(r => [r.id, r.name]));
+      tbody.innerHTML = bookings.map(b => `
+        <tr>
+          <td>${escapeHtml(b.timeStr)}</td>
+          <td><strong>${escapeHtml(roomNameMap[b.roomId] || b.roomId)}</strong></td>
+          <td>${escapeHtml(b.dept)}</td>
+          <td>${escapeHtml(b.name)}</td>
+          <td><strong>${Number(b.headcount)}명</strong></td>
+          <td>
+            <button type="button" class="btn btn-danger-outline btn-sm" onclick="deleteBooking('${b.id}')">취소</button>
+          </td>
+        </tr>
+      `).join('');
     }
 
-    filterBtns.forEach((btn) => {
-      btn.addEventListener("click", () => {
-        filterBtns.forEach((b) => b.classList.remove("active"));
-        btn.classList.add("active");
-        activeCategory = btn.dataset.category;
-        filterCards();
-      });
+    window.deleteBooking = function(id) {
+      const next = loadBookings().filter(item => String(item.id) !== String(id));
+      saveBookings(next);
+      renderAll();
+      showToast('예약이 취소되었습니다.');
+    };
+
+    document.getElementById('bookingForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+
+      if (!isBookingTimeOpen()) {
+        showToast('예약 가능 시간(오전 9:00 ~ 11:30)이 아닙니다.');
+        return;
+      }
+
+      const headcount = parseInt(document.getElementById('headcountInput').value, 10);
+      if (!headcount || headcount < 1) {
+        showToast('1명 이상의 인원을 입력해 주세요.');
+        return;
+      }
+
+      const bookings = loadBookings();
+      const totalReserved = bookings.reduce((sum, b) => sum + Number(b.headcount || 0), 0);
+      if (totalReserved + headcount > MAX_TOTAL_QUOTA) {
+        const left = Math.max(0, MAX_TOTAL_QUOTA - totalReserved);
+        showToast(`총 예약 제한(150명)을 초과했습니다. 현재 ${left}명까지 예약 가능합니다.`);
+        return;
+      }
+
+      const roomId = document.getElementById('roomSelect').value;
+      const dept = document.getElementById('deptInput').value.trim();
+      const name = document.getElementById('nameInput').value.trim();
+
+      const now = new Date();
+      const entry = {
+        id: Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+        createdAt: now.toISOString(),
+        timeStr: now.toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit', hour12: false }),
+        roomId,
+        dept,
+        name,
+        headcount
+      };
+
+      bookings.unshift(entry);
+      saveBookings(bookings);
+      document.getElementById('deptInput').value = '';
+      document.getElementById('nameInput').value = '';
+      document.getElementById('headcountInput').value = '1';
+      renderAll();
+      showToast(`${headcount}명 예약이 완료되었습니다.`);
     });
 
-    searchInput.addEventListener("input", filterCards);
+    document.getElementById('addSampleBookingBtn').addEventListener('click', () => {
+      if (!isBookingTimeOpen()) {
+        document.getElementById('simMode').value = 'custom';
+        document.getElementById('simTimeInput').value = '10:00';
+      }
+      const bookings = loadBookings();
+      const totalReserved = bookings.reduce((sum, b) => sum + Number(b.headcount || 0), 0);
+      if (totalReserved + 4 > MAX_TOTAL_QUOTA) {
+        showToast('남은 정원이 4명 미만입니다.');
+        return;
+      }
+      const now = new Date();
+      bookings.unshift({
+        id: Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+        createdAt: now.toISOString(),
+        timeStr: formatMinutes(getActiveMinutes()),
+        roomId: ROOMS[bookings.length % ROOMS.length].id,
+        dept: '행정지원과',
+        name: '김횡성',
+        headcount: 4
+      });
+      saveBookings(bookings);
+      renderAll();
+      showToast('샘플 예약(4명)이 추가되었습니다.');
+    });
+
+    document.getElementById('clearBookingsBtn').addEventListener('click', () => {
+      if (!confirm('모든 구내식당 예약 내역을 초기화할까요?')) return;
+      saveBookings([]);
+      renderAll();
+      showToast('예약 내역이 초기화되었습니다.');
+    });
+
+    document.getElementById('simMode').addEventListener('change', renderAll);
+    document.getElementById('simTimeInput').addEventListener('input', renderAll);
+    document.getElementById('setWindowPresetBtn').addEventListener('click', () => {
+      document.getElementById('simMode').value = 'custom';
+      document.getElementById('simTimeInput').value = '10:15';
+      renderAll();
+      showToast('테스트 시각을 10:15(예약 가능)로 설정했습니다.');
+    });
+
+    // 하단 파일 다운로드 (CSV / JSON)
+    document.getElementById('downloadCsvBtn').addEventListener('click', () => {
+      const bookings = loadBookings();
+      if (bookings.length === 0) {
+        showToast('다운로드할 예약 내역이 없습니다.');
+        return;
+      }
+      const roomNameMap = Object.fromEntries(ROOMS.map(r => [r.id, r.name]));
+      const headers = ['예약시각', '실(구역)', '부서/소속', '예약자', '인원(명)', '등록일시'];
+      const rows = bookings.map(b => [
+        b.timeStr,
+        roomNameMap[b.roomId] || b.roomId,
+        b.dept,
+        b.name,
+        b.headcount,
+        b.createdAt
+      ]);
+
+      const csv = '\uFEFF' + [headers, ...rows]
+        .map(row => row.map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(','))
+        .join('\n');
+
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `횡성군청_구내식당_예약현황_${new Date().toISOString().slice(0, 10)}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('CSV 파일이 다운로드되었습니다.');
+    });
+
+    document.getElementById('downloadJsonBtn').addEventListener('click', () => {
+      const bookings = loadBookings();
+      if (bookings.length === 0) {
+        showToast('다운로드할 예약 내역이 없습니다.');
+        return;
+      }
+      const payload = {
+        facility: '횡성군청 구내식당',
+        maxQuota: MAX_TOTAL_QUOTA,
+        bookingWindow: '09:00 ~ 11:30',
+        exportedAt: new Date().toISOString(),
+        totalReserved: bookings.reduce((s, b) => s + Number(b.headcount || 0), 0),
+        bookings
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `횡성군청_구내식당_예약현황_${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('JSON 파일이 다운로드되었습니다.');
+    });
+
+    initRoomControls();
+    renderAll();
+    setInterval(() => {
+      if (document.getElementById('simMode').value === 'live') {
+        renderAll();
+      }
+    }, 30000);
   </script>
 </body>
 </html>
