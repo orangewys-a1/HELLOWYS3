@@ -33,6 +33,7 @@
       width: 100%;
       margin: 0 auto;
     }
+    /* 헤더 */
     header {
       background: var(--band);
       color: #ffffff;
@@ -44,7 +45,38 @@
       align-items: center;
       justify-content: space-between;
       flex-wrap: wrap;
-      gap: 16px;
+      gap: 20px;
+    }
+    .header-brand {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+    }
+    .avatar-circle {
+      position: relative;
+      width: 74px;
+      height: 74px;
+      flex-shrink: 0;
+      border-radius: 50%;
+      background: #ffffff;
+      border: 3px solid #ffd6e6;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .avatar-circle img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center top;
+      display: block;
+    }
+    .avatar-fallback {
+      font-size: 34px;
+      line-height: 1;
+      display: none;
     }
     .brand-tag {
       display: inline-block;
@@ -68,6 +100,7 @@
       color: #dbe4fa;
       font-size: 15px;
     }
+    /* 메인 영역 */
     main {
       flex: 1;
       padding: 32px 20px 56px;
@@ -233,10 +266,20 @@
 <body>
   <header>
     <div class="wrap header-inner">
-      <div>
-        <span class="brand-tag">HELLO VIBE · AI 실습 너무 쉽죠?</span>
-        <h1>Hello WYS</h1>
-        <p>AI·SW 강사 ESTHER WOO의 실습 웹앱 게시판 모음입니다.</p>
+      <div class="header-brand">
+        <div class="avatar-circle" title="ESTHER WOO 아바타">
+          <img
+            src="./avatar1.png"
+            alt="예슬쌤 사용자 아바타"
+            onerror="this.style.display='none'; this.nextElementSibling.style.display='inline-block';"
+          />
+          <span class="avatar-fallback" aria-hidden="true">👩‍🏫</span>
+        </div>
+        <div>
+          <span class="brand-tag">HELLO VIBE · AI 실습 너무 쉽죠?</span>
+          <h1>Hello WYS</h1>
+          <p>AI·SW 강사 ESTHER WOO의 실습 웹앱 게시판 모음입니다.</p>
+        </div>
       </div>
     </div>
   </header>
@@ -263,7 +306,6 @@
       </div>
 
       <div class="grid" id="app-grid">
-        <!-- 1. 간단 견적·정산 계산기 (방금 추가) -->
         <a class="card" href="./split/" data-category="정산·견적" data-title="간단 견적·정산 계산기 분할 금액 부가세 인원 정산 안내 문구">
           <div>
             <div class="card-top">
@@ -276,7 +318,6 @@
           <span class="go">앱 열기 →</span>
         </a>
 
-        <!-- 2. QR 만들기·읽기 -->
         <a class="card" href="./qr/" data-category="도구" data-title="QR 만들기·읽기 qr 링크 이미지 생성 리더기 스캔">
           <div>
             <div class="card-top">
@@ -289,7 +330,6 @@
           <span class="go">앱 열기 →</span>
         </a>
 
-        <!-- 3. 발표·수업 타이머 -->
         <a class="card" href="./timer/" data-category="수업·발표" data-title="발표·수업 타이머 시간 프리셋 알림음">
           <div>
             <div class="card-top">
@@ -302,7 +342,6 @@
           <span class="go">앱 열기 →</span>
         </a>
 
-        <!-- 4. 랜덤 뽑기 & 팀 나누기 -->
         <a class="card" href="./pick/" data-category="추첨·편성" data-title="랜덤 뽑기 팀 나누기 조편성 추첨">
           <div>
             <div class="card-top">
@@ -315,7 +354,6 @@
           <span class="go">앱 열기 →</span>
         </a>
 
-        <!-- 5. 글자 수·바이트 계산기 -->
         <a class="card" href="./counter/" data-category="문서·글쓰기" data-title="글자 수·바이트 계산기 공백 단어 줄">
           <div>
             <div class="card-top">
