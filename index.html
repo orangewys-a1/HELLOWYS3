@@ -1,0 +1,397 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Hello WYS | 웹앱 게시판 모음</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f6f8fc;
+      --panel: #ffffff;
+      --band: #0b1f4b;
+      --ink: #0b1630;
+      --muted: #55607a;
+      --line: #d5dbe8;
+      --acc: #e0115f;
+      --soft-acc: #fde7ef;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: "Noto Sans KR", -apple-system, BlinkMacSystemFont, sans-serif;
+      line-height: 1.55;
+      display: flex;
+      flex-direction: column;
+    }
+    .wrap {
+      max-width: 960px;
+      width: 100%;
+      margin: 0 auto;
+    }
+    /* 헤더 */
+    header {
+      background: var(--band);
+      color: #ffffff;
+      padding: 32px 20px;
+      border-bottom: 1px solid var(--line);
+    }
+    .header-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+    .brand-tag {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 700;
+      color: #ffd6e6;
+      background: rgba(224, 17, 95, 0.25);
+      border: 1px solid rgba(255, 214, 230, 0.35);
+      padding: 3px 10px;
+      border-radius: 99px;
+      margin-bottom: 8px;
+    }
+    h1 {
+      margin: 0 0 6px;
+      font-size: 28px;
+      font-weight: 900;
+      letter-spacing: -0.3px;
+    }
+    header p {
+      margin: 0;
+      color: #dbe4fa;
+      font-size: 15px;
+    }
+    /* 메인 영역 */
+    main {
+      flex: 1;
+      padding: 32px 20px 56px;
+    }
+    /* 게시판 필터 & 검색 바 */
+    .board-controls {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+    .filter-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .filter-btn {
+      border: 1px solid var(--line);
+      background: var(--panel);
+      color: var(--muted);
+      padding: 7px 14px;
+      border-radius: 99px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 0.15s ease;
+    }
+    .filter-btn:hover {
+      border-color: var(--band);
+      color: var(--ink);
+    }
+    .filter-btn.active {
+      background: var(--band);
+      color: #ffffff;
+      border-color: var(--band);
+    }
+    .search-box {
+      position: relative;
+      min-width: 240px;
+      flex: 0 1 280px;
+    }
+    .search-box input {
+      width: 100%;
+      padding: 9px 14px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      font-size: 14px;
+      font-family: inherit;
+      background: var(--panel);
+      color: var(--ink);
+      outline: none;
+    }
+    .search-box input:focus {
+      border-color: var(--acc);
+    }
+    .board-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+      font-size: 13px;
+      color: var(--muted);
+      font-weight: 500;
+    }
+    /* 웹앱 카드 그리드 */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 18px;
+    }
+    .card {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 22px;
+      text-decoration: none;
+      color: inherit;
+      box-shadow: 0 4px 14px -10px rgba(11, 31, 75, 0.22);
+      transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    a.card:hover {
+      transform: translateY(-3px);
+      border-color: var(--acc);
+      box-shadow: 0 12px 24px -14px rgba(11, 31, 75, 0.32);
+    }
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .badge {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--acc);
+      background: var(--soft-acc);
+      padding: 4px 10px;
+      border-radius: 99px;
+      width: fit-content;
+    }
+    .badge.new {
+      background: var(--band);
+      color: #ffffff;
+    }
+    .path-tag {
+      font-size: 12px;
+      color: var(--muted);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+    .card h2 {
+      margin: 0 0 8px;
+      font-size: 19px;
+      font-weight: 700;
+    }
+    .card p {
+      margin: 0 0 18px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+    .go {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--acc);
+    }
+    .empty-state {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 48px 20px;
+      background: var(--panel);
+      border: 1px dashed var(--line);
+      border-radius: 14px;
+      color: var(--muted);
+      display: none;
+    }
+    /* 푸터 */
+    footer {
+      background: #ffffff;
+      border-top: 1px solid var(--line);
+      padding: 20px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+    .footer-inner {
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    footer a {
+      color: var(--ink);
+      text-decoration: none;
+      font-weight: 600;
+    }
+    footer a:hover {
+      color: var(--acc);
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap header-inner">
+      <div>
+        <span class="brand-tag">HELLO WYS · VIBE WEB APPS</span>
+        <h1>Hello WYS 웹앱 게시판</h1>
+        <p>만든 웹앱과 실습 도구를 한곳에 모아 둔 대문 페이지입니다.</p>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div class="wrap">
+      <!-- 필터 & 검색 -->
+      <div class="board-controls">
+        <div class="filter-group" role="group" aria-label="카테고리 필터">
+          <button class="filter-btn active" data-category="all">전체</button>
+          <button class="filter-btn" data-category="도구">도구</button>
+          <button class="filter-btn" data-category="수업·발표">수업·발표</button>
+          <button class="filter-btn" data-category="추첨·편성">추첨·편성</button>
+          <button class="filter-btn" data-category="정산·문서">정산·문서</button>
+        </div>
+        <div class="search-box">
+          <input type="search" id="search-input" placeholder="앱 이름이나 기능 검색..." />
+        </div>
+      </div>
+
+      <div class="board-meta">
+        <span id="app-count">총 5개의 웹앱</span>
+        <span>폴더 1개 = 웹앱 1개</span>
+      </div>
+
+      <!-- 웹앱 카드 목록 -->
+      <div class="grid" id="app-grid">
+        <!-- 1. QR 만들기·읽기 -->
+        <a class="card" href="./qr/" data-category="도구" data-title="QR 만들기·읽기 qr 링크 이미지 생성 리더기">
+          <div>
+            <div class="card-top">
+              <span class="badge new">NEW · 도구</span>
+              <span class="path-tag">/qr/</span>
+            </div>
+            <h2>QR 만들기·읽기</h2>
+            <p>링크나 텍스트를 입력해 QR 코드를 바로 생성하고, 이미지를 올려 링크를 읽는 웹앱입니다.</p>
+          </div>
+          <span class="go">앱 열기 →</span>
+        </a>
+
+        <!-- 2. 발표·수업 타이머 -->
+        <a class="card" href="./timer/" data-category="수업·발표" data-title="발표·수업 타이머 시간 프리셋 알림음">
+          <div>
+            <div class="card-top">
+              <span class="badge">수업·발표</span>
+              <span class="path-tag">/timer/</span>
+            </div>
+            <h2>발표·수업 타이머</h2>
+            <p>분·초 설정과 프리셋, 남은 시간 색상 알림, 종료 알림음을 지원하는 타이머입니다.</p>
+          </div>
+          <span class="go">앱 열기 →</span>
+        </a>
+
+        <!-- 3. 랜덤 뽑기 & 팀 나누기 -->
+        <a class="card" href="./random/" data-category="추첨·편성" data-title="랜덤 뽑기 팀 나누기 조편성 추첨">
+          <div>
+            <div class="card-top">
+              <span class="badge">추첨·편성</span>
+              <span class="path-tag">/random/</span>
+            </div>
+            <h2>랜덤 뽑기 &amp; 팀 나누기</h2>
+            <p>목록을 붙여넣어 당첨자를 뽑거나 원하는 팀 수로 조를 나누는 웹앱입니다.</p>
+          </div>
+          <span class="go">앱 열기 →</span>
+        </a>
+
+        <!-- 4. 간단 견적·정산 계산기 -->
+        <a class="card" href="./calc/" data-category="정산·문서" data-title="간단 견적·정산 계산기 부가세 인원 정산">
+          <div>
+            <div class="card-top">
+              <span class="badge">정산·문서</span>
+              <span class="path-tag">/calc/</span>
+            </div>
+            <h2>간단 견적·정산 계산기</h2>
+            <p>항목별 금액과 인원 수를 입력해 총액, 부가세, 1인당 정산 금액과 안내 문구를 계산합니다.</p>
+          </div>
+          <span class="go">앱 열기 →</span>
+        </a>
+
+        <!-- 5. 글자 수·바이트 계산기 -->
+        <a class="card" href="./chars/" data-category="정산·문서" data-title="글자 수·바이트 계산기 공백 단어 줄">
+          <div>
+            <div class="card-top">
+              <span class="badge">정산·문서</span>
+              <span class="path-tag">/chars/</span>
+            </div>
+            <h2>글자 수·바이트 계산기</h2>
+            <p>공백 포함/제외 글자 수, 단어 수, 줄 수, 바이트 수를 실시간으로 확인하는 웹앱입니다.</p>
+          </div>
+          <span class="go">앱 열기 →</span>
+        </a>
+
+        <!-- 검색 결과 없음 안내 -->
+        <div class="empty-state" id="empty-state">
+          조건에 맞는 웹앱이 없습니다. 검색어나 필터를 다시 선택해 보세요.
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    <div class="wrap footer-inner">
+      <span>© Hello WYS · 웹앱 게시판 모음</span>
+      <span>문의: <a href="mailto:orangewys@naver.com">orangewys@naver.com</a></span>
+    </div>
+  </footer>
+
+  <script>
+    const filterBtns = document.querySelectorAll(".filter-btn");
+    const searchInput = document.getElementById("search-input");
+    const cards = document.querySelectorAll("#app-grid .card");
+    const appCount = document.getElementById("app-count");
+    const emptyState = document.getElementById("empty-state");
+
+    let activeCategory = "all";
+
+    function filterCards() {
+      const keyword = searchInput.value.trim().toLowerCase();
+      let visibleCount = 0;
+
+      cards.forEach((card) => {
+        const category = card.dataset.category || "";
+        const searchText = (card.dataset.title + " " + card.textContent).toLowerCase();
+
+        const matchesCategory = activeCategory === "all" || category === activeCategory;
+        const matchesKeyword = !keyword || searchText.includes(keyword);
+
+        if (matchesCategory && matchesKeyword) {
+          card.style.display = "flex";
+          visibleCount++;
+        } else {
+          card.style.display = "none";
+        }
+      });
+
+      appCount.textContent = `총 ${visibleCount}개의 웹앱`;
+      emptyState.style.display = visibleCount === 0 ? "block" : "none";
+    }
+
+    filterBtns.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        filterBtns.forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        activeCategory = btn.dataset.category;
+        filterCards();
+      });
+    });
+
+    searchInput.addEventListener("input", filterCards);
+  </script>
+</body>
+</html>
