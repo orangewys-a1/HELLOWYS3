@@ -3,10 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>QR 만들기·읽기</title>
-  <!-- QR 생성 및 인식 외부 라이브러리 (CDN) -->
-  <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
+  <title>횡성군청 구내식당 실별 인원 체크·예약 시스템</title>
   <style>
     :root {
       --bg: #f4f6f9;
@@ -14,12 +11,16 @@
       --border: #e2e8f0;
       --text: #1e293b;
       --text-muted: #64748b;
-      --primary: #2563eb;
-      --primary-hover: #1d4ed8;
+      --primary: #1d4ed8;
+      --primary-hover: #1e40af;
       --primary-light: #eff6ff;
-      --danger: #ef4444;
-      --success: #10b981;
-      --radius: 14px;
+      --success: #059669;
+      --success-light: #ecfdf5;
+      --warn: #d97706;
+      --warn-light: #fffbeb;
+      --danger: #dc2626;
+      --danger-light: #fef2f2;
+      --radius: 16px;
       --shadow: 0 4px 20px rgba(15, 23, 42, 0.06);
     }
 
@@ -31,263 +32,280 @@
     }
 
     body {
-      background-color: var(--bg);
+      background: var(--bg);
       color: var(--text);
-      line-height: 1.5;
-      padding: 20px 16px 60px;
+      line-height: 1.55;
+      padding: 28px 16px 64px;
     }
 
     .container {
-      max-width: 880px;
+      max-width: 920px;
       margin: 0 auto;
     }
 
-    header {
-      text-align: center;
-      margin-bottom: 24px;
+    .header-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      box-shadow: var(--shadow);
+      margin-bottom: 20px;
     }
 
-    header h1 {
-      font-size: 1.75rem;
+    .top-badges {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 4px 11px;
+      border-radius: 999px;
+    }
+
+    .badge-info {
+      background: var(--primary-light);
+      color: var(--primary);
+    }
+
+    .badge-open {
+      background: var(--success-light);
+      color: var(--success);
+    }
+
+    .badge-closed {
+      background: var(--danger-light);
+      color: var(--danger);
+    }
+
+    h1 {
+      font-size: 1.55rem;
       font-weight: 800;
       letter-spacing: -0.02em;
       margin-bottom: 6px;
     }
 
-    header p {
+    .subtitle {
       color: var(--text-muted);
-      font-size: 0.95rem;
+      font-size: 0.94rem;
+      margin-bottom: 16px;
     }
 
-    /* 메인 탭 */
-    .main-tabs {
+    .summary-grid {
       display: grid;
-      grid-template-columns: 1fr 1fr;
-      background: var(--surface);
-      padding: 6px;
-      border-radius: var(--radius);
-      box-shadow: var(--shadow);
-      margin-bottom: 20px;
-      border: 1px solid var(--border);
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
     }
 
-    .main-tab-btn {
-      border: none;
-      background: transparent;
-      padding: 12px;
-      font-size: 1rem;
-      font-weight: 700;
-      color: var(--text-muted);
-      border-radius: 10px;
-      cursor: pointer;
-      transition: all 0.2s;
-    }
-
-    .main-tab-btn.active {
-      background: var(--primary);
-      color: #ffffff;
-    }
-
-    .tab-panel {
-      display: none;
-    }
-
-    .tab-panel.active {
-      display: block;
-    }
-
-    /* 레이아웃 그리드 */
-    .grid-2 {
-      display: grid;
-      grid-template-columns: 1.25fr 0.95fr;
-      gap: 20px;
-      align-items: start;
-    }
-
-    @media (max-width: 768px) {
-      .grid-2 {
-        grid-template-columns: 1fr;
+    @media (max-width: 760px) {
+      .summary-grid {
+        grid-template-columns: repeat(2, 1fr);
       }
     }
 
-    .card {
-      background: var(--surface);
-      border-radius: var(--radius);
-      padding: 22px;
-      box-shadow: var(--shadow);
-      border: 1px solid var(--border);
-    }
-
-    .card-title {
-      font-size: 1.05rem;
-      font-weight: 700;
-      margin-bottom: 16px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-    }
-
-    /* 유형 선택 버튼 */
-    .type-pills {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-bottom: 18px;
-    }
-
-    .type-pill {
-      padding: 8px 14px;
-      border-radius: 999px;
-      border: 1px solid var(--border);
+    .summary-box {
       background: #f8fafc;
-      color: var(--text);
-      font-size: 0.9rem;
-      font-weight: 600;
-      cursor: pointer;
-      transition: all 0.15s;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
     }
 
-    .type-pill.active {
-      background: var(--primary-light);
-      border-color: var(--primary);
-      color: var(--primary);
+    .summary-label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--text-muted);
     }
 
-    /* 폼 요소 */
-    .form-group {
-      margin-bottom: 14px;
+    .summary-val {
+      font-size: 1.3rem;
+      font-weight: 800;
+      margin-top: 2px;
     }
 
-    label {
-      display: block;
-      font-size: 0.85rem;
+    .progress-wrap {
+      margin-top: 14px;
+    }
+
+    .progress-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.84rem;
       font-weight: 600;
       color: var(--text-muted);
       margin-bottom: 6px;
     }
 
+    .progress-track {
+      height: 12px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--primary);
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px 24px;
+      box-shadow: var(--shadow);
+      margin-bottom: 20px;
+    }
+
+    .card-title {
+      font-size: 1.08rem;
+      font-weight: 800;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .room-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
+
+    @media (max-width: 760px) {
+      .room-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .room-card {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      background: #f8fafc;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .room-card.selected {
+      border-color: var(--primary);
+      background: var(--primary-light);
+    }
+
+    .room-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 4px;
+    }
+
+    .room-name {
+      font-size: 1rem;
+      font-weight: 800;
+    }
+
+    .room-cap-pill {
+      font-size: 0.76rem;
+      font-weight: 700;
+      background: #e2e8f0;
+      color: var(--text);
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    .room-desc {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      margin-bottom: 10px;
+    }
+
+    .room-count {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--primary);
+    }
+
+    .room-left {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+    }
+
+    @media (max-width: 640px) {
+      .form-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    label.field-label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
     input[type="text"],
-    input[type="url"],
-    input[type="tel"],
-    input[type="email"],
-    input[type="password"],
-    select,
-    textarea {
+    input[type="number"],
+    input[type="time"],
+    input[type="date"],
+    select {
       width: 100%;
       padding: 10px 12px;
       border: 1px solid var(--border);
       border-radius: 10px;
-      font-size: 0.95rem;
-      color: var(--text);
+      font-size: 0.94rem;
       background: #ffffff;
-      transition: border-color 0.2s;
+      color: var(--text);
     }
 
     input:focus,
-    select:focus,
-    textarea:focus {
+    select:focus {
       outline: none;
       border-color: var(--primary);
     }
 
-    textarea {
-      resize: vertical;
-      min-height: 92px;
-    }
-
-    .type-fields {
-      display: none;
-    }
-
-    .type-fields.active {
-      display: block;
-    }
-
-    .checkbox-row {
+    .test-bar {
       display: flex;
+      flex-wrap: wrap;
       align-items: center;
-      gap: 8px;
-      font-size: 0.88rem;
-      color: var(--text);
-      margin-top: 6px;
-      cursor: pointer;
-    }
-
-    /* 옵션 컨트롤 */
-    .options-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 12px;
-      margin-top: 18px;
-      padding-top: 18px;
-      border-top: 1px solid var(--border);
-    }
-
-    .color-input-wrap {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      border: 1px solid var(--border);
-      padding: 5px 10px;
-      border-radius: 10px;
-      background: #fff;
-    }
-
-    input[type="color"] {
-      border: none;
-      width: 28px;
-      height: 28px;
-      background: transparent;
-      cursor: pointer;
-      padding: 0;
-    }
-
-    .color-code {
-      font-size: 0.85rem;
-      font-family: monospace;
-      color: var(--text);
-    }
-
-    /* QR 미리보기 영역 */
-    .preview-box {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      background: #f8fafc;
-      border: 1px dashed #cbd5e1;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--warn-light);
+      border: 1px solid #fde68a;
       border-radius: 12px;
-      padding: 24px;
-      min-height: 280px;
+      padding: 12px 14px;
       margin-bottom: 16px;
+      font-size: 0.86rem;
     }
 
-    #qrPreviewCanvas {
-      max-width: 230px;
-      width: 100%;
-      height: auto;
-      border-radius: 8px;
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
-    }
-
-    .preview-meta {
-      margin-top: 12px;
-      font-size: 0.82rem;
-      color: var(--text-muted);
-      text-align: center;
-    }
-
-    /* 버튼 스타일 */
-    .btn-group {
+    .test-controls {
       display: flex;
-      flex-direction: column;
+      flex-wrap: wrap;
+      align-items: center;
       gap: 8px;
     }
 
     .btn-row {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
     }
 
     .btn {
@@ -295,14 +313,18 @@
       align-items: center;
       justify-content: center;
       gap: 6px;
-      padding: 11px 16px;
+      padding: 10px 16px;
       border-radius: 10px;
-      font-size: 0.92rem;
-      font-weight: 600;
+      font-size: 0.9rem;
+      font-weight: 700;
       border: 1px solid transparent;
       cursor: pointer;
-      transition: all 0.15s;
-      text-decoration: none;
+      transition: all 0.15s ease;
+    }
+
+    .btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
     }
 
     .btn-primary {
@@ -310,7 +332,7 @@
       color: #ffffff;
     }
 
-    .btn-primary:hover {
+    .btn-primary:hover:not(:disabled) {
       background: var(--primary-hover);
     }
 
@@ -320,212 +342,100 @@
       border-color: var(--border);
     }
 
-    .btn-secondary:hover {
+    .btn-secondary:hover:not(:disabled) {
       background: #e2e8f0;
     }
 
-    .btn-outline {
+    .btn-danger-outline {
       background: #ffffff;
-      color: var(--primary);
-      border-color: var(--primary);
-    }
-
-    .btn-outline:hover {
-      background: var(--primary-light);
-    }
-
-    .btn-danger-text {
-      background: transparent;
       color: var(--danger);
-      font-size: 0.82rem;
-      padding: 4px 8px;
+      border-color: #fecaca;
     }
 
-    .btn:disabled {
-      opacity: 0.5;
-      cursor: not-allowed;
+    .btn-danger-outline:hover:not(:disabled) {
+      background: var(--danger-light);
     }
 
-    /* QR 읽기 영역 */
-    .scan-controls {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 10px;
-      margin-bottom: 16px;
+    .btn-sm {
+      padding: 6px 11px;
+      font-size: 0.8rem;
+      border-radius: 8px;
     }
 
-    @media (max-width: 600px) {
-      .scan-controls {
-        grid-template-columns: 1fr;
-      }
-    }
-
-    .drop-zone {
-      border: 2px dashed #cbd5e1;
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
       border-radius: 12px;
-      padding: 28px 16px;
-      text-align: center;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+      background: #ffffff;
+    }
+
+    th, td {
+      padding: 11px 12px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    th {
       background: #f8fafc;
-      transition: all 0.2s;
-      cursor: pointer;
-      margin-bottom: 16px;
+      font-weight: 700;
+      color: var(--text-muted);
     }
 
-    .drop-zone.dragover {
-      border-color: var(--primary);
-      background: var(--primary-light);
+    tr:last-child td {
+      border-bottom: none;
     }
 
-    .drop-zone p {
-      font-weight: 600;
+    .empty-row {
+      text-align: center;
+      color: var(--text-muted);
+      padding: 22px;
+    }
+
+    .download-box {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .download-info h3 {
+      font-size: 1rem;
+      font-weight: 800;
       margin-bottom: 4px;
     }
 
-    .drop-zone span {
-      font-size: 0.84rem;
-      color: var(--text-muted);
-    }
-
-    .camera-wrapper {
-      display: none;
-      position: relative;
-      background: #000;
-      border-radius: 12px;
-      overflow: hidden;
-      margin-bottom: 16px;
-    }
-
-    .camera-wrapper.active {
-      display: block;
-    }
-
-    #cameraVideo {
-      width: 100%;
-      max-height: 360px;
-      object-fit: cover;
-      display: block;
-    }
-
-    .camera-overlay {
-      position: absolute;
-      inset: 0;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      pointer-events: none;
-    }
-
-    .scan-frame {
-      width: 200px;
-      height: 200px;
-      border: 3px solid rgba(255, 255, 255, 0.85);
-      border-radius: 16px;
-      box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.45);
-    }
-
-    .camera-bar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 10px 14px;
-      background: #0f172a;
-      color: #fff;
+    .download-info p {
       font-size: 0.85rem;
-    }
-
-    /* 판독 결과 박스 */
-    .result-box {
-      background: #f8fafc;
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 16px;
-      margin-bottom: 20px;
-    }
-
-    .result-text {
-      width: 100%;
-      min-height: 80px;
-      background: #ffffff;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 12px;
-      font-size: 0.95rem;
-      word-break: break-all;
-      white-space: pre-wrap;
-      margin-bottom: 12px;
-    }
-
-    .result-text.empty {
       color: var(--text-muted);
-      font-style: italic;
     }
 
-    /* 최근 기록 리스트 */
-    .history-list {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    .history-item {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      padding: 12px 14px;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      background: #ffffff;
-    }
-
-    .history-info {
-      min-width: 0;
-      flex: 1;
-    }
-
-    .history-content {
-      font-size: 0.92rem;
-      font-weight: 600;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .history-time {
-      font-size: 0.78rem;
-      color: var(--text-muted);
-      margin-top: 2px;
-    }
-
-    .history-actions {
-      display: flex;
-      gap: 6px;
-      flex-shrink: 0;
-    }
-
-    .btn-xs {
-      padding: 5px 10px;
-      font-size: 0.8rem;
-      border-radius: 7px;
-    }
-
-    /* 토스트 알림 */
     .toast {
       position: fixed;
       bottom: 24px;
       left: 50%;
-      transform: translateX(-50%) translateY(20px);
+      transform: translateX(-50%) translateY(16px);
       background: #0f172a;
       color: #ffffff;
       padding: 10px 18px;
       border-radius: 999px;
-      font-size: 0.9rem;
-      font-weight: 500;
+      font-size: 0.88rem;
+      font-weight: 600;
       opacity: 0;
       pointer-events: none;
-      transition: all 0.25s;
+      transition: all 0.2s ease;
       z-index: 1000;
-      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
     }
 
     .toast.show {
@@ -535,766 +445,726 @@
   </style>
 </head>
 <body>
+  <div class="container">
+    <!-- 상단 현황 헤더 -->
+    <header class="header-card">
+      <div class="top-badges">
+        <span class="badge badge-info">횡성군청 구내식당</span>
+        <span id="windowStatusBadge" class="badge badge-closed">예약 시간 확인 중</span>
+        <span class="badge badge-info">예약 접수: 09:00 ~ 11:30</span>
+        <span class="badge badge-info">식사 시간: 11:00 ~ 15:00 (30분 단위)</span>
+        <span class="badge badge-info">총 제한: 150명 (100/20/30)</span>
+      </div>
+      <h1>구내식당 실별 인원 체크·예약 시스템</h1>
+      <p class="subtitle">예약 날짜와 실별 정원(홀 100명 · 별관 단체·회의실 20명 · 다목적실·가족석 30명)을 확인하고 총 150명 한도 내에서 예약하세요.</p>
 
-<div class="container">
-  <header>
-    <h1>QR 만들기·읽기</h1>
-    <p>고해상도 QR 코드 생성부터 카메라·이미지 즉시 판독까지 한 번에 해결하세요</p>
-  </header>
+      <div class="summary-grid">
+        <div class="summary-box">
+          <div class="summary-label">선택일 예약 인원</div>
+          <div class="summary-val" id="totalReserved">0명</div>
+        </div>
+        <div class="summary-box">
+          <div class="summary-label">남은 전체 정원</div>
+          <div class="summary-val" id="remainingQuota">150명</div>
+        </div>
+        <div class="summary-box">
+          <div class="summary-label">예약 건수</div>
+          <div class="summary-val" id="bookingCount">0건</div>
+        </div>
+        <div class="summary-box">
+          <div class="summary-label">조회 날짜 · 현재 시각</div>
+          <div class="summary-val" id="clockDisplay" style="font-size: 1rem;">--/-- --:--</div>
+        </div>
+      </div>
 
-  <!-- 상단 탭 -->
-  <div class="main-tabs" role="tablist">
-    <button class="main-tab-btn active" data-tab="createTab">QR 만들기</button>
-    <button class="main-tab-btn" data-tab="readTab">QR 읽기</button>
+      <div class="progress-wrap">
+        <div class="progress-meta">
+          <span id="occupancyDateLabel">선택 날짜(150명 정원) 대비 점유율</span>
+          <span id="occupancyPct">0%</span>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill" id="occupancyBar" style="width: 0%;"></div>
+        </div>
+      </div>
+    </header>
+
+    <!-- 1. 실별 인원 체크 -->
+    <section class="card" aria-label="실별 인원 체크">
+      <div class="card-title">
+        <span>1. 실별 인원 체크 (<span id="roomDateBadge">-</span>)</span>
+        <span style="font-size: 0.82rem; color: var(--text-muted); font-weight: 600;">카드를 클릭하면 아래 예약 폼의 '실 선택'에 자동 반영됩니다</span>
+      </div>
+      <div class="room-grid" id="roomGrid"></div>
+    </section>
+
+    <!-- 2. 예약 등록 폼 -->
+    <section class="card" aria-label="식사 예약 등록">
+      <div class="card-title">2. 구내식당 예약 등록</div>
+
+      <div class="test-bar">
+        <div>
+          <strong>예약 접수 시간(09:00~11:30) 테스트:</strong> 실제 시각 외 시간대에서도 접수 테스트가 가능하도록 가상 시각을 지정할 수 있습니다.
+        </div>
+        <div class="test-controls">
+          <select id="simMode" style="width: auto; padding: 6px 10px; font-size: 0.84rem;">
+            <option value="live" selected>실시간 시계 사용</option>
+            <option value="custom">임의 시각 고정</option>
+          </select>
+          <input type="time" id="simTimeInput" value="10:15" style="width: auto; padding: 5px 8px; font-size: 0.84rem;" />
+          <button type="button" id="setWindowPresetBtn" class="btn btn-secondary btn-sm">10:15(접수가능) 세팅</button>
+        </div>
+      </div>
+
+      <form id="bookingForm">
+        <div class="form-grid">
+          <div>
+            <label class="field-label" for="bookingDateInput">예약 날짜 선택</label>
+            <input type="date" id="bookingDateInput" required />
+          </div>
+          <div>
+            <label class="field-label" for="roomSelect">실(구역) 선택</label>
+            <select id="roomSelect" required></select>
+          </div>
+          <div>
+            <label class="field-label" for="mealTimeSelect">식사 시간 선택 (11:00 ~ 15:00 · 30분 단위)</label>
+            <select id="mealTimeSelect" required></select>
+          </div>
+          <div>
+            <label class="field-label" for="headcountInput">예약 인원 (명)</label>
+            <input type="number" id="headcountInput" min="1" max="100" value="1" required />
+          </div>
+          <div>
+            <label class="field-label" for="deptInput">부서 / 소속</label>
+            <input type="text" id="deptInput" placeholder="예: 기획감사실, 총무과, 방문객" required />
+          </div>
+          <div>
+            <label class="field-label" for="nameInput">예약자명</label>
+            <input type="text" id="nameInput" placeholder="예: 홍길동" required />
+          </div>
+        </div>
+
+        <div class="btn-row" style="margin-top: 16px;">
+          <button type="submit" id="submitBookingBtn" class="btn btn-primary">예약 등록하기</button>
+          <button type="button" id="addSampleBookingBtn" class="btn btn-secondary">샘플 예약 추가</button>
+          <button type="button" id="clearBookingsBtn" class="btn btn-danger-outline">선택일 예약 초기화</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- 3. 예약 현황 목록 -->
+    <section class="card" aria-label="예약 내역">
+      <div class="card-title">
+        <span>3. 예약 현황 내역</span>
+        <span id="tableCountLabel" style="font-size: 0.85rem; color: var(--text-muted); font-weight: 600;">총 0건</span>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>예약날짜</th>
+              <th>식사시간</th>
+              <th>접수시각</th>
+              <th>실(구역)</th>
+              <th>부서/소속</th>
+              <th>예약자</th>
+              <th>인원</th>
+              <th>관리</th>
+            </tr>
+          </thead>
+          <tbody id="bookingTableBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 4. 하단 PDF 파일 다운로드 영역 -->
+    <section class="card" aria-label="예약 사항 PDF 다운로드">
+      <div class="download-box">
+        <div class="download-info">
+          <h3>예약 사항 PDF 다운로드</h3>
+          <p>예약 날짜, 실별 정원(100/20/30명) 현황, 식사 시간(11:00~15:00) 및 예약 명단을 PDF 문서(.pdf)로 즉시 내려받습니다.</p>
+        </div>
+        <div class="btn-row">
+          <button type="button" id="downloadPdfBtn" class="btn btn-primary">PDF 파일 다운로드</button>
+        </div>
+      </div>
+    </section>
   </div>
 
-  <!-- ================= 1. QR 만들기 탭 ================= -->
-  <section id="createTab" class="tab-panel active">
-    <div class="grid-2">
-      <!-- 왼쪽: 입력 및 옵션 -->
-      <div class="card">
-        <div class="card-title">1. 내용 입력</div>
+  <div id="toast" class="toast"></div>
 
-        <div class="type-pills" id="typePills">
-          <button type="button" class="type-pill active" data-type="url">웹 주소</button>
-          <button type="button" class="type-pill" data-type="wifi">와이파이</button>
-          <button type="button" class="type-pill" data-type="tel">전화번호</button>
-          <button type="button" class="type-pill" data-type="email">이메일</button>
-          <button type="button" class="type-pill" data-type="text">메모</button>
-        </div>
+  <script>
+    const MAX_TOTAL_QUOTA = 150;
+    const OPEN_MINUTES = 9 * 60;          // 예약 접수 시작 09:00
+    const CLOSE_MINUTES = 11 * 60 + 30;    // 예약 접수 마감 11:30
+    const MEAL_START_MINUTES = 11 * 60;  // 식사 가능 시작 11:00
+    const MEAL_END_MINUTES = 15 * 60;    // 식사 가능 종료 15:00
+    const MEAL_STEP_MINUTES = 30;        // 30분 단위
+    const STORAGE_KEY = 'hoengseong_cafeteria_bookings_v4';
 
-        <!-- 웹 주소 -->
-        <div id="fields-url" class="type-fields active">
-          <div class="form-group">
-            <label for="inputUrl">웹사이트 URL</label>
-            <input type="url" id="inputUrl" placeholder="https://example.com" value="https://github.com" />
-          </div>
-        </div>
+    const ROOMS = [
+      { id: 'main-hall', name: '본관 구내식당 홀', desc: '일반 배식 및 좌석 구역', capacity: 100 },
+      { id: 'annex-hall', name: '별관 단체·회의실', desc: '부서·팀 단위 식사 구역', capacity: 20 },
+      { id: 'lounge-room', name: '다목적실·가족석', desc: '소규모·방문객 여유 좌석', capacity: 30 }
+    ];
 
-        <!-- 와이파이 -->
-        <div id="fields-wifi" class="type-fields">
-          <div class="form-group">
-            <label for="wifiSsid">네트워크 이름 (SSID)</label>
-            <input type="text" id="wifiSsid" placeholder="예: MyHome_WiFi" />
-          </div>
-          <div class="form-group">
-            <label for="wifiPass">비밀번호</label>
-            <input type="text" id="wifiPass" placeholder="와이파이 비밀번호 입력" />
-          </div>
-          <div class="form-group">
-            <label for="wifiEnc">보안 방식</label>
-            <select id="wifiEnc">
-              <option value="WPA">WPA / WPA2 / WPA3</option>
-              <option value="WEP">WEP</option>
-              <option value="nopass">암호 없음</option>
-            </select>
-          </div>
-          <label class="checkbox-row">
-            <input type="checkbox" id="wifiHidden" />
-            숨겨진 네트워크
-          </label>
-        </div>
+    const toastEl = document.getElementById('toast');
+    let toastTimer = null;
 
-        <!-- 전화번호 -->
-        <div id="fields-tel" class="type-fields">
-          <div class="form-group">
-            <label for="inputTel">전화번호</label>
-            <input type="tel" id="inputTel" placeholder="010-1234-5678" />
-          </div>
-        </div>
-
-        <!-- 이메일 -->
-        <div id="fields-email" class="type-fields">
-          <div class="form-group">
-            <label for="emailTo">받는 사람 이메일</label>
-            <input type="email" id="emailTo" placeholder="user@example.com" />
-          </div>
-          <div class="form-group">
-            <label for="emailSubject">제목 (선택)</label>
-            <input type="text" id="emailSubject" placeholder="이메일 제목" />
-          </div>
-          <div class="form-group">
-            <label for="emailBody">내용 (선택)</label>
-            <textarea id="emailBody" placeholder="이메일 본문 내용"></textarea>
-          </div>
-        </div>
-
-        <!-- 메모 -->
-        <div id="fields-text" class="type-fields">
-          <div class="form-group">
-            <label for="inputText">메모 내용</label>
-            <textarea id="inputText" placeholder="QR 코드에 담을 텍스트나 메모를 입력하세요"></textarea>
-          </div>
-        </div>
-
-        <!-- 스타일 및 출력 설정 -->
-        <div class="card-title" style="margin-top: 22px; margin-bottom: 4px;">
-          <span>2. 디자인 및 저장 설정</span>
-          <button type="button" id="swapColorsBtn" class="btn btn-secondary btn-xs">색상 반전</button>
-        </div>
-
-        <div class="options-grid">
-          <div class="form-group">
-            <label for="fgColor">QR 코드 색상</label>
-            <div class="color-input-wrap">
-              <input type="color" id="fgColor" value="#0f172a" />
-              <span class="color-code" id="fgColorCode">#0F172A</span>
-            </div>
-          </div>
-
-          <div class="form-group">
-            <label for="bgColor">배경 색상</label>
-            <div class="color-input-wrap">
-              <input type="color" id="bgColor" value="#ffffff" />
-              <span class="color-code" id="bgColorCode">#FFFFFF</span>
-            </div>
-          </div>
-
-          <div class="form-group">
-            <label for="eccLevel">오류 복원 수준</label>
-            <select id="eccLevel">
-              <option value="L">L (약 7% 복원 - 단순함)</option>
-              <option value="M" selected>M (약 15% 복원 - 표준)</option>
-              <option value="Q">Q (약 25% 복원 - 높음)</option>
-              <option value="H">H (약 30% 복원 - 최고)</option>
-            </select>
-          </div>
-
-          <div class="form-group">
-            <label for="exportSize">저장 이미지 크기</label>
-            <select id="exportSize">
-              <option value="512">512 × 512 px</option>
-              <option value="1024" selected>1024 × 1024 px</option>
-              <option value="2048">2048 × 2048 px</option>
-            </select>
-          </div>
-        </div>
-      </div>
-
-      <!-- 오른쪽: 미리보기 및 액션 -->
-      <div class="card">
-        <div class="card-title">미리보기</div>
-
-        <div class="preview-box">
-          <canvas id="qrPreviewCanvas" width="400" height="400"></canvas>
-          <div class="preview-meta" id="previewMeta">오류 복원: M · 출력 해상도: 1024px</div>
-        </div>
-
-        <div class="btn-group">
-          <button type="button" id="downloadPngBtn" class="btn btn-primary">PNG 이미지 저장</button>
-          <div class="btn-row">
-            <button type="button" id="copyImgBtn" class="btn btn-secondary">이미지 복사</button>
-            <button type="button" id="testReadBtn" class="btn btn-outline">바로 읽기</button>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- ================= 2. QR 읽기 탭 ================= -->
-  <section id="readTab" class="tab-panel">
-    <div class="card" style="margin-bottom: 20px;">
-      <div class="card-title">QR 코드 스캔 및 이미지 불러오기</div>
-
-      <div class="scan-controls">
-        <button type="button" id="startCameraBtn" class="btn btn-primary">카메라 실시간 스캔</button>
-        <button type="button" id="takePhotoBtn" class="btn btn-secondary">사진 찍기</button>
-        <button type="button" id="selectFileBtn" class="btn btn-secondary">이미지 파일 선택</button>
-      </div>
-
-      <!-- 숨겨진 파일 인풋 -->
-      <input type="file" id="cameraCaptureInput" accept="image/*" capture="environment" hidden />
-      <input type="file" id="imageFileInput" accept="image/*" hidden />
-
-      <!-- 실시간 카메라 뷰 -->
-      <div id="cameraWrapper" class="camera-wrapper">
-        <video id="cameraVideo" playsinline muted></video>
-        <div class="camera-overlay">
-          <div class="scan-frame"></div>
-        </div>
-        <div class="camera-bar">
-          <span id="cameraStatus">카메라에 QR 코드를 비춰주세요</span>
-          <div style="display:flex; gap:8px;">
-            <button type="button" id="switchCameraBtn" class="btn btn-secondary btn-xs">카메라 전환</button>
-            <button type="button" id="stopCameraBtn" class="btn btn-secondary btn-xs">중지</button>
-          </div>
-        </div>
-      </div>
-
-      <!-- 드래그앤드롭 및 붙여넣기 영역 -->
-      <div id="dropZone" class="drop-zone">
-        <p>여기에 QR 이미지를 드래그 앤 드롭하세요</p>
-        <span>또는 화면 어디서나 <strong>Ctrl + V</strong> (Mac은 Cmd + V)로 캡처 이미지를 바로 붙여넣을 수 있습니다</span>
-      </div>
-
-      <!-- 판독 결과 -->
-      <div class="card-title" style="margin-top: 8px;">판독 결과</div>
-      <div class="result-box">
-        <div id="scanResultText" class="result-text empty">아직 읽은 QR 코드가 없습니다.</div>
-        <div class="btn-row">
-          <button type="button" id="copyResultBtn" class="btn btn-primary" disabled>읽은 내용 복사</button>
-          <a id="openLinkBtn" class="btn btn-outline" href="#" target="_blank" rel="noopener noreferrer" style="pointer-events: none; opacity: 0.5;">링크 열기</a>
-        </div>
-      </div>
-    </div>
-
-    <!-- 최근 읽은 기록 -->
-    <div class="card">
-      <div class="card-title">
-        <span>최근 읽은 기록</span>
-        <button type="button" id="clearHistoryBtn" class="btn btn-danger-text">전체 삭제</button>
-      </div>
-      <div id="historyList" class="history-list"></div>
-    </div>
-  </section>
-</div>
-
-<!-- 숨겨진 스캔용 캔버스 -->
-<canvas id="scanCanvas" hidden></canvas>
-
-<!-- 알림 토스트 -->
-<div id="toast" class="toast"></div>
-
-<script>
-  // ==========================================
-  // 공통 유틸리티 및 탭 전환
-  // ==========================================
-  const toastEl = document.getElementById('toast');
-  let toastTimer = null;
-
-  function showToast(msg) {
-    toastEl.textContent = msg;
-    toastEl.classList.add('show');
-    clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2400);
-  }
-
-  const tabButtons = document.querySelectorAll('.main-tab-btn');
-  const tabPanels = document.querySelectorAll('.tab-panel');
-
-  function switchTab(targetId) {
-    tabButtons.forEach(btn => {
-      btn.classList.toggle('active', btn.dataset.tab === targetId);
-    });
-    tabPanels.forEach(panel => {
-      panel.classList.toggle('active', panel.id === targetId);
-    });
-    if (targetId !== 'readTab') {
-      stopCamera();
+    function showToast(msg) {
+      toastEl.textContent = msg;
+      toastEl.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2400);
     }
-  }
 
-  tabButtons.forEach(btn => {
-    btn.addEventListener('click', () => switchTab(btn.dataset.tab));
-  });
-
-  // ==========================================
-  // 1. QR 만들기 로직
-  // ==========================================
-  let currentType = 'url';
-  const typePills = document.querySelectorAll('.type-pill');
-  const typeFields = document.querySelectorAll('.type-fields');
-
-  typePills.forEach(pill => {
-    pill.addEventListener('click', () => {
-      currentType = pill.dataset.type;
-      typePills.forEach(p => p.classList.toggle('active', p === pill));
-      typeFields.forEach(f => f.classList.toggle('active', f.id === `fields-${currentType}`));
-      renderPreview();
-    });
-  });
-
-  function escapeWifiValue(str) {
-    return str.replace(/([\\;,:"])/g, '\\$1');
-  }
-
-  function buildQrPayload() {
-    switch (currentType) {
-      case 'url': {
-        return document.getElementById('inputUrl').value.trim();
-      }
-      case 'wifi': {
-        const ssid = document.getElementById('wifiSsid').value.trim();
-        if (!ssid) return '';
-        const enc = document.getElementById('wifiEnc').value;
-        const pass = document.getElementById('wifiPass').value;
-        const hidden = document.getElementById('wifiHidden').checked ? 'true' : 'false';
-        const passPart = enc === 'nopass' ? '' : `P:${escapeWifiValue(pass)};`;
-        return `WIFI:T:${enc};S:${escapeWifiValue(ssid)};${passPart}H:${hidden};;`;
-      }
-      case 'tel': {
-        const tel = document.getElementById('inputTel').value.trim();
-        return tel ? `tel:${tel}` : '';
-      }
-      case 'email': {
-        const to = document.getElementById('emailTo').value.trim();
-        if (!to) return '';
-        const subject = document.getElementById('emailSubject').value.trim();
-        const body = document.getElementById('emailBody').value.trim();
-        const params = [];
-        if (subject) params.push(`subject=${encodeURIComponent(subject)}`);
-        if (body) params.push(`body=${encodeURIComponent(body)}`);
-        return `mailto:${to}${params.length ? '?' + params.join('&') : ''}`;
-      }
-      case 'text': {
-        return document.getElementById('inputText').value;
-      }
-      default:
-        return '';
+    function getTodayDateStr() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, '0');
+      const d = String(now.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
     }
-  }
 
-  // UTF-8 한글 인코딩 지원
-  function encodeUtf8(str) {
-    const bytes = new TextEncoder().encode(str);
-    let binary = '';
-    for (let i = 0; i < bytes.length; i++) {
-      binary += String.fromCharCode(bytes[i]);
+    function getSelectedDateStr() {
+      const input = document.getElementById('bookingDateInput');
+      if (!input.value) {
+        input.value = getTodayDateStr();
+      }
+      return input.value;
     }
-    return binary;
-  }
 
-  function drawQrToCanvas(canvas, payload, size, fgColor, bgColor, eccLevel) {
-    const ctx = canvas.getContext('2d');
-    canvas.width = size;
-    canvas.height = size;
+    function formatShortDate(dateStr) {
+      if (!dateStr || !/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) return dateStr || '-';
+      const [, m, d] = dateStr.split('-');
+      return `${m}/${d}`;
+    }
 
-    ctx.fillStyle = bgColor;
-    ctx.fillRect(0, 0, size, size);
-
-    const text = payload || 'https://github.com';
-    const qr = qrcode(0, eccLevel);
-    qr.addData(encodeUtf8(text), 'Byte');
-    qr.make();
-
-    const moduleCount = qr.getModuleCount();
-    const quietZone = 4; // 표준 여백 4모듈
-    const totalModules = moduleCount + quietZone * 2;
-    const cellSize = size / totalModules;
-
-    ctx.fillStyle = fgColor;
-    for (let row = 0; row < moduleCount; row++) {
-      for (let col = 0; col < moduleCount; col++) {
-        if (qr.isDark(row, col)) {
-          const x = Math.round((col + quietZone) * cellSize);
-          const y = Math.round((row + quietZone) * cellSize);
-          const w = Math.ceil((col + quietZone + 1) * cellSize) - x;
-          const h = Math.ceil((row + quietZone + 1) * cellSize) - y;
-          ctx.fillRect(x, y, w, h);
-        }
+    function loadBookings() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        const parsed = raw ? JSON.parse(raw) : [];
+        return Array.isArray(parsed) ? parsed : [];
+      } catch (_) {
+        return [];
       }
     }
-  }
 
-  const previewCanvas = document.getElementById('qrPreviewCanvas');
-  const fgColorInput = document.getElementById('fgColor');
-  const bgColorInput = document.getElementById('bgColor');
-  const eccSelect = document.getElementById('eccLevel');
-  const sizeSelect = document.getElementById('exportSize');
-  const previewMeta = document.getElementById('previewMeta');
-
-  function renderPreview() {
-    const payload = buildQrPayload();
-    const fg = fgColorInput.value;
-    const bg = bgColorInput.value;
-    const ecc = eccSelect.value;
-    const size = parseInt(sizeSelect.value, 10);
-
-    document.getElementById('fgColorCode').textContent = fg.toUpperCase();
-    document.getElementById('bgColorCode').textContent = bg.toUpperCase();
-    previewMeta.textContent = `오류 복원: ${ecc} · 출력 해상도: ${size}×${size}px`;
-
-    try {
-      drawQrToCanvas(previewCanvas, payload, 512, fg, bg, ecc);
-    } catch (err) {
-      showToast('입력 데이터가 너무 길어 QR 코드를 생성할 수 없습니다.');
-    }
-  }
-
-  // 입력 이벤트 실시간 반영
-  document.querySelectorAll('#createTab input, #createTab select, #createTab textarea').forEach(el => {
-    el.addEventListener('input', renderPreview);
-    el.addEventListener('change', renderPreview);
-  });
-
-  // 색상 반전 버튼
-  document.getElementById('swapColorsBtn').addEventListener('click', () => {
-    const temp = fgColorInput.value;
-    fgColorInput.value = bgColorInput.value;
-    bgColorInput.value = temp;
-    renderPreview();
-  });
-
-  function createExportCanvas() {
-    const payload = buildQrPayload();
-    if (!payload) {
-      showToast('QR 코드로 만들 내용을 먼저 입력해 주세요.');
-      return null;
-    }
-    const exportCanvas = document.createElement('canvas');
-    const size = parseInt(sizeSelect.value, 10);
-    drawQrToCanvas(exportCanvas, payload, size, fgColorInput.value, bgColorInput.value, eccSelect.value);
-    return exportCanvas;
-  }
-
-  // PNG 저장
-  document.getElementById('downloadPngBtn').addEventListener('click', () => {
-    const canvas = createExportCanvas();
-    if (!canvas) return;
-    const link = document.createElement('a');
-    link.download = `qrcode_${sizeSelect.value}px_${Date.now()}.png`;
-    link.href = canvas.toDataURL('image/png');
-    link.click();
-    showToast('PNG 이미지가 저장되었습니다.');
-  });
-
-  // 이미지 복사
-  document.getElementById('copyImgBtn').addEventListener('click', async () => {
-    const canvas = createExportCanvas();
-    if (!canvas) return;
-    try {
-      const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
-      await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
-      showToast('QR 이미지가 클립보드에 복사되었습니다.');
-    } catch (err) {
-      showToast('브라우저 보안 정책으로 이미지 복사에 실패했습니다.');
-    }
-  });
-
-  // 바로 읽기 (생성된 QR을 즉시 읽기 탭으로 전달해 디코딩 검증)
-  document.getElementById('testReadBtn').addEventListener('click', () => {
-    const canvas = createExportCanvas();
-    if (!canvas) return;
-    switchTab('readTab');
-    decodeFromCanvas(canvas, '생성한 QR 코드 바로 읽기');
-  });
-
-  // ==========================================
-  // 2. QR 읽기 로직 (카메라 / 파일 / 드롭 / 붙여넣기)
-  // ==========================================
-  const scanCanvas = document.getElementById('scanCanvas');
-  const scanCtx = scanCanvas.getContext('2d', { willReadFrequently: true });
-  const resultTextEl = document.getElementById('scanResultText');
-  const copyResultBtn = document.getElementById('copyResultBtn');
-  const openLinkBtn = document.getElementById('openLinkBtn');
-
-  let lastScannedText = '';
-
-  function isValidHttpUrl(str) {
-    try {
-      const url = new URL(str.trim());
-      return url.protocol === 'http:' || url.protocol === 'https:';
-    } catch (_) {
-      return false;
-    }
-  }
-
-  function handleDecodedResult(text, sourceLabel = '') {
-    lastScannedText = text;
-    resultTextEl.textContent = text;
-    resultTextEl.classList.remove('empty');
-    copyResultBtn.disabled = false;
-
-    if (isValidHttpUrl(text)) {
-      openLinkBtn.href = text.trim();
-      openLinkBtn.style.pointerEvents = 'auto';
-      openLinkBtn.style.opacity = '1';
-    } else {
-      openLinkBtn.href = '#';
-      openLinkBtn.style.pointerEvents = 'none';
-      openLinkBtn.style.opacity = '0.5';
-    }
-
-    saveHistory(text);
-    showToast(sourceLabel ? `${sourceLabel} 완료!` : 'QR 코드를 성공적으로 읽었습니다!');
-  }
-
-  function decodeFromCanvas(sourceCanvas, sourceLabel = '') {
-    const width = sourceCanvas.width;
-    const height = sourceCanvas.height;
-    const ctx = sourceCanvas.getContext('2d', { willReadFrequently: true });
-    const imageData = ctx.getImageData(0, 0, width, height);
-    const code = jsQR(imageData.data, width, height, { inversionAttempts: 'attemptBoth' });
-
-    if (code && code.data) {
-      handleDecodedResult(code.data, sourceLabel);
-      return true;
-    }
-    return false;
-  }
-
-  function decodeImageFile(file) {
-    if (!file || !file.type.startsWith('image/')) {
-      showToast('이미지 파일만 인식할 수 있습니다.');
-      return;
-    }
-    const reader = new FileReader();
-    reader.onload = (e) => {
-      const img = new Image();
-      img.onload = () => {
-        // 고해상도 사진 처리 성능 최적화 (최대 1600px 리사이즈)
-        const maxDim = 1600;
-        let w = img.width;
-        let h = img.height;
-        if (w > maxDim || h > maxDim) {
-          const ratio = Math.min(maxDim / w, maxDim / h);
-          w = Math.round(w * ratio);
-          h = Math.round(h * ratio);
-        }
-        scanCanvas.width = w;
-        scanCanvas.height = h;
-        scanCtx.drawImage(img, 0, 0, w, h);
-
-        const success = decodeFromCanvas(scanCanvas, '이미지 인식');
-        if (!success) {
-          showToast('이미지에서 QR 코드를 찾지 못했습니다.');
-        }
-      };
-      img.src = e.target.result;
-    };
-    reader.readAsDataURL(file);
-  }
-
-  // 읽은 내용 복사
-  copyResultBtn.addEventListener('click', async () => {
-    if (!lastScannedText) return;
-    try {
-      await navigator.clipboard.writeText(lastScannedText);
-      showToast('읽은 내용이 복사되었습니다.');
-    } catch (_) {
-      showToast('복사에 실패했습니다.');
-    }
-  });
-
-  // 파일 선택 & 사진 찍기
-  const cameraCaptureInput = document.getElementById('cameraCaptureInput');
-  const imageFileInput = document.getElementById('imageFileInput');
-  const dropZone = document.getElementById('dropZone');
-
-  document.getElementById('takePhotoBtn').addEventListener('click', () => cameraCaptureInput.click());
-  document.getElementById('selectFileBtn').addEventListener('click', () => imageFileInput.click());
-  dropZone.addEventListener('click', () => imageFileInput.click());
-
-  cameraCaptureInput.addEventListener('change', (e) => {
-    if (e.target.files[0]) decodeImageFile(e.target.files[0]);
-    e.target.value = '';
-  });
-
-  imageFileInput.addEventListener('change', (e) => {
-    if (e.target.files[0]) decodeImageFile(e.target.files[0]);
-    e.target.value = '';
-  });
-
-  // 드래그 앤 드롭
-  ['dragenter', 'dragover'].forEach(evtName => {
-    dropZone.addEventListener(evtName, (e) => {
-      e.preventDefault();
-      dropZone.classList.add('dragover');
-    });
-  });
-
-  ['dragleave', 'drop'].forEach(evtName => {
-    dropZone.addEventListener(evtName, (e) => {
-      e.preventDefault();
-      dropZone.classList.remove('dragover');
-    });
-  });
-
-  dropZone.addEventListener('drop', (e) => {
-    const file = e.dataTransfer.files[0];
-    if (file) decodeImageFile(file);
-  });
-
-  // Ctrl+V 붙여넣기 인식
-  window.addEventListener('paste', (e) => {
-    const items = e.clipboardData?.items;
-    if (!items) return;
-    for (const item of items) {
-      if (item.type.startsWith('image/')) {
-        const file = item.getAsFile();
-        if (file) {
-          switchTab('readTab');
-          decodeImageFile(file);
-          break;
-        }
+    function saveBookings(items) {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+      } catch (_) {
+        showToast('브라우저 저장소 저장 중 오류가 발생했습니다.');
       }
     }
-  });
 
-  // ==========================================
-  // 실시간 카메라 스캔
-  // ==========================================
-  const cameraWrapper = document.getElementById('cameraWrapper');
-  const cameraVideo = document.getElementById('cameraVideo');
-  let mediaStream = null;
-  let scanAnimId = null;
-  let facingMode = 'environment';
-
-  async function startCamera() {
-    stopCamera();
-    try {
-      mediaStream = await navigator.mediaDevices.getUserMedia({
-        video: { facingMode: { ideal: facingMode } },
-        audio: false
-      });
-      cameraVideo.srcObject = mediaStream;
-      await cameraVideo.play();
-      cameraWrapper.classList.add('active');
-      scanAnimId = requestAnimationFrame(tickCameraScan);
-    } catch (err) {
-      showToast('카메라 권한이 거부되었거나 사용할 수 없는 환경입니다.');
+    function getActiveMinutes() {
+      const mode = document.getElementById('simMode').value;
+      if (mode === 'custom') {
+        const val = document.getElementById('simTimeInput').value || '10:15';
+        const [hh, mm] = val.split(':').map(Number);
+        return (hh || 0) * 60 + (mm || 0);
+      }
+      const now = new Date();
+      return now.getHours() * 60 + now.getMinutes();
     }
-  }
 
-  function stopCamera() {
-    if (scanAnimId) {
-      cancelAnimationFrame(scanAnimId);
-      scanAnimId = null;
+    function formatMinutes(mins) {
+      const h = String(Math.floor(mins / 60)).padStart(2, '0');
+      const m = String(mins % 60).padStart(2, '0');
+      return `${h}:${m}`;
     }
-    if (mediaStream) {
-      mediaStream.getTracks().forEach(track => track.stop());
-      mediaStream = null;
+
+    function isBookingTimeOpen() {
+      const mins = getActiveMinutes();
+      return mins >= OPEN_MINUTES && mins <= CLOSE_MINUTES;
     }
-    cameraVideo.srcObject = null;
-    cameraWrapper.classList.remove('active');
-  }
 
-  function tickCameraScan() {
-    if (cameraVideo.readyState === cameraVideo.HAVE_ENOUGH_DATA) {
-      scanCanvas.width = cameraVideo.videoWidth;
-      scanCanvas.height = cameraVideo.videoHeight;
-      scanCtx.drawImage(cameraVideo, 0, 0, scanCanvas.width, scanCanvas.height);
+    function initMealTimeOptions() {
+      const select = document.getElementById('mealTimeSelect');
+      const options = [];
+      for (let m = MEAL_START_MINUTES; m <= MEAL_END_MINUTES; m += MEAL_STEP_MINUTES) {
+        const label = formatMinutes(m);
+        options.push(`<option value="${label}" ${label === '12:00' ? 'selected' : ''}>${label}</option>`);
+      }
+      select.innerHTML = options.join('');
+    }
 
-      const imageData = scanCtx.getImageData(0, 0, scanCanvas.width, scanCanvas.height);
-      const code = jsQR(imageData.data, scanCanvas.width, scanCanvas.height, {
-        inversionAttempts: 'dontInvert'
+    function initRoomControls() {
+      const roomGrid = document.getElementById('roomGrid');
+      const roomSelect = document.getElementById('roomSelect');
+
+      roomGrid.innerHTML = ROOMS.map((room, idx) => `
+        <div class="room-card ${idx === 0 ? 'selected' : ''}" data-room-id="${room.id}">
+          <div class="room-head">
+            <div class="room-name">${room.name}</div>
+            <span class="room-cap-pill">정원 ${room.capacity}명</span>
+          </div>
+          <div class="room-desc">${room.desc}</div>
+          <div class="room-count" id="roomCount-${room.id}">현재 예약 0 / ${room.capacity}명</div>
+          <div class="room-left" id="roomLeft-${room.id}">잔여 ${room.capacity}명</div>
+        </div>
+      `).join('');
+
+      roomSelect.innerHTML = ROOMS.map(room => `
+        <option value="${room.id}">${room.name} (최대 ${room.capacity}명)</option>
+      `).join('');
+
+      roomGrid.querySelectorAll('.room-card').forEach(card => {
+        card.addEventListener('click', () => {
+          const rid = card.dataset.roomId;
+          roomSelect.value = rid;
+          highlightSelectedRoom(rid);
+        });
       });
 
-      if (code && code.data) {
-        stopCamera();
-        handleDecodedResult(code.data, '카메라 스캔');
+      roomSelect.addEventListener('change', () => {
+        highlightSelectedRoom(roomSelect.value);
+      });
+    }
+
+    function highlightSelectedRoom(rid) {
+      document.querySelectorAll('.room-card').forEach(card => {
+        card.classList.toggle('selected', card.dataset.roomId === rid);
+      });
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function renderAll() {
+      const selectedDate = getSelectedDateStr();
+      const allBookings = loadBookings();
+      const dayBookings = allBookings.filter(b => (b.bookingDate || getTodayDateStr()) === selectedDate);
+
+      const totalReserved = dayBookings.reduce((sum, b) => sum + Number(b.headcount || 0), 0);
+      const remainingTotal = Math.max(0, MAX_TOTAL_QUOTA - totalReserved);
+      const pct = Math.min(100, Math.round((totalReserved / MAX_TOTAL_QUOTA) * 100));
+
+      document.getElementById('totalReserved').textContent = `${totalReserved}명`;
+      document.getElementById('remainingQuota').textContent = `${remainingTotal}명`;
+      document.getElementById('bookingCount').textContent = `${dayBookings.length}건`;
+      document.getElementById('occupancyDateLabel').textContent = `${selectedDate} (150명 정원) 대비 점유율`;
+      document.getElementById('occupancyPct').textContent = `${pct}%`;
+      document.getElementById('occupancyBar').style.width = `${pct}%`;
+      document.getElementById('tableCountLabel').textContent = `${selectedDate} · 총 ${dayBookings.length}건`;
+      document.getElementById('roomDateBadge').textContent = selectedDate;
+
+      const activeMins = getActiveMinutes();
+      const isOpen = isBookingTimeOpen();
+      document.getElementById('clockDisplay').textContent = `${formatShortDate(selectedDate)} ${formatMinutes(activeMins)}`;
+
+      const badge = document.getElementById('windowStatusBadge');
+      if (isOpen) {
+        badge.textContent = '예약 접수 가능 (09:00~11:30)';
+        badge.className = 'badge badge-open';
+      } else {
+        badge.textContent = '예약 접수 마감 (09:00~11:30 가능)';
+        badge.className = 'badge badge-closed';
+      }
+
+      document.getElementById('submitBookingBtn').disabled = !isOpen || remainingTotal <= 0;
+
+      const roomTotals = {};
+      ROOMS.forEach(r => { roomTotals[r.id] = 0; });
+      dayBookings.forEach(b => {
+        roomTotals[b.roomId] = (roomTotals[b.roomId] || 0) + Number(b.headcount || 0);
+      });
+
+      ROOMS.forEach(r => {
+        const reserved = roomTotals[r.id] || 0;
+        const left = Math.max(0, r.capacity - reserved);
+        const countEl = document.getElementById(`roomCount-${r.id}`);
+        const leftEl = document.getElementById(`roomLeft-${r.id}`);
+        if (countEl) countEl.textContent = `현재 예약 ${reserved} / ${r.capacity}명`;
+        if (leftEl) leftEl.textContent = `실별 잔여 ${left}명`;
+      });
+
+      const tbody = document.getElementById('bookingTableBody');
+      if (dayBookings.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="8" class="empty-row">${escapeHtml(selectedDate)}에 등록된 예약 내역이 없습니다.</td></tr>`;
         return;
       }
-    }
-    scanAnimId = requestAnimationFrame(tickCameraScan);
-  }
 
-  document.getElementById('startCameraBtn').addEventListener('click', startCamera);
-  document.getElementById('stopCameraBtn').addEventListener('click', stopCamera);
-  document.getElementById('switchCameraBtn').addEventListener('click', () => {
-    facingMode = facingMode === 'environment' ? 'user' : 'environment';
-    startCamera();
-  });
-
-  // ==========================================
-  // 최근 읽은 기록 (localStorage)
-  // ==========================================
-  const HISTORY_KEY = 'qr_web_app_history_v1';
-  const historyListEl = document.getElementById('historyList');
-
-  function loadHistory() {
-    try {
-      return JSON.parse(localStorage.getItem(HISTORY_KEY)) || [];
-    } catch (_) {
-      return [];
-    }
-  }
-
-  function saveHistory(text) {
-    let list = loadHistory();
-    // 동일 내용 중복 시 최신으로 끌어올림
-    list = list.filter(item => item.text !== text);
-    list.unshift({
-      text,
-      time: new Date().toLocaleString('ko-KR', {
-        month: 'short',
-        day: 'numeric',
-        hour: '2-digit',
-        minute: '2-digit'
-      })
-    });
-    if (list.length > 15) list = list.slice(0, 15);
-    localStorage.setItem(HISTORY_KEY, JSON.stringify(list));
-    renderHistory();
-  }
-
-  function renderHistory() {
-    const list = loadHistory();
-    historyListEl.innerHTML = '';
-
-    if (list.length === 0) {
-      historyListEl.innerHTML = '<div style="color:var(--text-muted); font-size:0.9rem; text-align:center; padding:16px 0;">저장된 읽기 기록이 없습니다.</div>';
-      return;
+      const roomNameMap = Object.fromEntries(ROOMS.map(r => [r.id, r.name]));
+      tbody.innerHTML = dayBookings.map(b => `
+        <tr>
+          <td><strong>${escapeHtml(b.bookingDate || selectedDate)}</strong></td>
+          <td><strong>${escapeHtml(b.mealTime || '12:00')}</strong></td>
+          <td>${escapeHtml(b.timeStr)}</td>
+          <td>${escapeHtml(roomNameMap[b.roomId] || b.roomId)}</td>
+          <td>${escapeHtml(b.dept)}</td>
+          <td>${escapeHtml(b.name)}</td>
+          <td><strong>${Number(b.headcount)}명</strong></td>
+          <td>
+            <button type="button" class="btn btn-danger-outline btn-sm" onclick="deleteBooking('${b.id}')">취소</button>
+          </td>
+        </tr>
+      `).join('');
     }
 
-    list.forEach((item, index) => {
-      const row = document.createElement('div');
-      row.className = 'history-item';
+    window.deleteBooking = function(id) {
+      const next = loadBookings().filter(item => String(item.id) !== String(id));
+      saveBookings(next);
+      renderAll();
+      showToast('예약이 취소되었습니다.');
+    };
 
-      const info = document.createElement('div');
-      info.className = 'history-info';
+    document.getElementById('bookingForm').addEventListener('submit', (e) => {
+      e.preventDefault();
 
-      const content = document.createElement('div');
-      content.className = 'history-content';
-      content.textContent = item.text;
-      content.title = item.text;
-
-      const time = document.createElement('div');
-      time.className = 'history-time';
-      time.textContent = item.time;
-
-      info.appendChild(content);
-      info.appendChild(time);
-
-      const actions = document.createElement('div');
-      actions.className = 'history-actions';
-
-      const copyBtn = document.createElement('button');
-      copyBtn.className = 'btn btn-secondary btn-xs';
-      copyBtn.textContent = '복사';
-      copyBtn.onclick = async () => {
-        await navigator.clipboard.writeText(item.text);
-        showToast('기록 내용이 복사되었습니다.');
-      };
-
-      const delBtn = document.createElement('button');
-      delBtn.className = 'btn btn-danger-text btn-xs';
-      delBtn.textContent = '삭제';
-      delBtn.onclick = () => {
-        const current = loadHistory();
-        current.splice(index, 1);
-        localStorage.setItem(HISTORY_KEY, JSON.stringify(current));
-        renderHistory();
-      };
-
-      actions.appendChild(copyBtn);
-      actions.appendChild(delBtn);
-
-      if (isValidHttpUrl(item.text)) {
-        const linkBtn = document.createElement('a');
-        linkBtn.className = 'btn btn-outline btn-xs';
-        linkBtn.textContent = '열기';
-        linkBtn.href = item.text.trim();
-        linkBtn.target = '_blank';
-        linkBtn.rel = 'noopener noreferrer';
-        actions.prepend(linkBtn);
+      if (!isBookingTimeOpen()) {
+        showToast('예약 접수 가능 시간(오전 9:00 ~ 11:30)이 아닙니다.');
+        return;
       }
 
-      row.appendChild(info);
-      row.appendChild(actions);
-      historyListEl.appendChild(row);
+      const bookingDate = getSelectedDateStr();
+      const headcount = parseInt(document.getElementById('headcountInput').value, 10);
+      if (!headcount || headcount < 1) {
+        showToast('1명 이상의 인원을 입력해 주세요.');
+        return;
+      }
+
+      const roomId = document.getElementById('roomSelect').value;
+      const room = ROOMS.find(r => r.id === roomId) || ROOMS[0];
+      const allBookings = loadBookings();
+      const dayBookings = allBookings.filter(b => (b.bookingDate || getTodayDateStr()) === bookingDate);
+
+      const totalReserved = dayBookings.reduce((sum, b) => sum + Number(b.headcount || 0), 0);
+      const roomReserved = dayBookings
+        .filter(b => b.roomId === room.id)
+        .reduce((sum, b) => sum + Number(b.headcount || 0), 0);
+
+      const roomLeft = Math.max(0, room.capacity - roomReserved);
+      const totalLeft = Math.max(0, MAX_TOTAL_QUOTA - totalReserved);
+
+      if (headcount > roomLeft) {
+        showToast(`${bookingDate} ${room.name} 정원(${room.capacity}명) 초과입니다. 현재 ${roomLeft}명까지 예약 가능합니다.`);
+        return;
+      }
+
+      if (headcount > totalLeft) {
+        showToast(`${bookingDate} 전체 정원(${MAX_TOTAL_QUOTA}명) 초과입니다. 현재 ${totalLeft}명까지 예약 가능합니다.`);
+        return;
+      }
+
+      const mealTime = document.getElementById('mealTimeSelect').value;
+      const dept = document.getElementById('deptInput').value.trim();
+      const name = document.getElementById('nameInput').value.trim();
+
+      const now = new Date();
+      const entry = {
+        id: Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+        createdAt: now.toISOString(),
+        bookingDate,
+        mealTime,
+        timeStr: formatMinutes(getActiveMinutes()),
+        roomId: room.id,
+        dept,
+        name,
+        headcount
+      };
+
+      allBookings.unshift(entry);
+      saveBookings(allBookings);
+      document.getElementById('deptInput').value = '';
+      document.getElementById('nameInput').value = '';
+      document.getElementById('headcountInput').value = '1';
+      renderAll();
+      showToast(`${bookingDate} · ${room.name} · ${mealTime} · ${headcount}명 예약이 완료되었습니다.`);
     });
-  }
 
-  document.getElementById('clearHistoryBtn').addEventListener('click', () => {
-    localStorage.removeItem(HISTORY_KEY);
-    renderHistory();
-    showToast('최근 기록이 모두 삭제되었습니다.');
-  });
+    document.getElementById('addSampleBookingBtn').addEventListener('click', () => {
+      if (!isBookingTimeOpen()) {
+        document.getElementById('simMode').value = 'custom';
+        document.getElementById('simTimeInput').value = '10:15';
+      }
+      const bookingDate = getSelectedDateStr();
+      const allBookings = loadBookings();
+      const dayBookings = allBookings.filter(b => (b.bookingDate || getTodayDateStr()) === bookingDate);
 
-  // 초기 렌더링 실행
-  renderPreview();
-  renderHistory();
-</script>
+      const totalReserved = dayBookings.reduce((sum, b) => sum + Number(b.headcount || 0), 0);
+      if (totalReserved + 4 > MAX_TOTAL_QUOTA) {
+        showToast('선택 날짜의 전체 잔여 정원이 4명 미만입니다.');
+        return;
+      }
+
+      const targetRoom = ROOMS.find(r => {
+        const used = dayBookings.filter(b => b.roomId === r.id).reduce((s, b) => s + Number(b.headcount || 0), 0);
+        return r.capacity - used >= 4;
+      });
+
+      if (!targetRoom) {
+        showToast('선택 날짜에 4명 이상 수용할 수 있는 실별 잔여 좌석이 없습니다.');
+        return;
+      }
+
+      const sampleTimes = ['11:30', '12:00', '12:30', '13:00', '13:30'];
+      allBookings.unshift({
+        id: Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+        createdAt: new Date().toISOString(),
+        bookingDate,
+        mealTime: sampleTimes[dayBookings.length % sampleTimes.length],
+        timeStr: formatMinutes(getActiveMinutes()),
+        roomId: targetRoom.id,
+        dept: '행정지원과',
+        name: '김횡성',
+        headcount: 4
+      });
+      saveBookings(allBookings);
+      renderAll();
+      showToast(`${bookingDate} ${targetRoom.name}에 샘플 예약(4명)이 추가되었습니다.`);
+    });
+
+    document.getElementById('clearBookingsBtn').addEventListener('click', () => {
+      const bookingDate = getSelectedDateStr();
+      if (!confirm(`${bookingDate}의 구내식당 예약 내역을 초기화할까요?`)) return;
+      const next = loadBookings().filter(b => (b.bookingDate || getTodayDateStr()) !== bookingDate);
+      saveBookings(next);
+      renderAll();
+      showToast(`${bookingDate} 예약 내역이 초기화되었습니다.`);
+    });
+
+    document.getElementById('bookingDateInput').addEventListener('change', renderAll);
+    document.getElementById('simMode').addEventListener('change', renderAll);
+    document.getElementById('simTimeInput').addEventListener('input', renderAll);
+    document.getElementById('setWindowPresetBtn').addEventListener('click', () => {
+      document.getElementById('simMode').value = 'custom';
+      document.getElementById('simTimeInput').value = '10:15';
+      renderAll();
+      showToast('접수 테스트 시각을 10:15(예약 가능)로 설정했습니다.');
+    });
+
+    function renderReportToCanvas(bookings, reportDate) {
+      const canvas = document.createElement('canvas');
+      const width = 1240;
+      const roomNameMap = Object.fromEntries(ROOMS.map(r => [r.id, r.name]));
+      const totalReserved = bookings.reduce((s, b) => s + Number(b.headcount || 0), 0);
+
+      const roomStats = ROOMS.map(r => {
+        const used = bookings.filter(b => b.roomId === r.id).reduce((s, b) => s + Number(b.headcount || 0), 0);
+        return { ...r, used, left: Math.max(0, r.capacity - used) };
+      });
+
+      const rowHeight = 42;
+      const baseHeight = 460 + Math.max(1, bookings.length) * rowHeight;
+      canvas.width = width;
+      canvas.height = baseHeight;
+
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, width, baseHeight);
+
+      ctx.fillStyle = '#0f172a';
+      ctx.font = 'bold 30px "Malgun Gothic", "Apple SD Gothic Neo", sans-serif';
+      ctx.fillText(`횡성군청 구내식당 예약 현황 리포트 (${reportDate})`, 60, 74);
+
+      ctx.fillStyle = '#475569';
+      ctx.font = '18px "Malgun Gothic", "Apple SD Gothic Neo", sans-serif';
+      ctx.fillText(`예약날짜: ${reportDate}  |  예약접수: 09:00~11:30  |  식사시간: 11:00~15:00(30분 단위)  |  총정원: ${MAX_TOTAL_QUOTA}명`, 60, 112);
+
+      ctx.fillStyle = '#f8fafc';
+      ctx.strokeStyle = '#cbd5e1';
+      ctx.lineWidth = 2;
+      ctx.fillRect(60, 136, width - 120, 76);
+      ctx.strokeRect(60, 136, width - 120, 76);
+
+      ctx.fillStyle = '#0f172a';
+      ctx.font = 'bold 20px "Malgun Gothic", "Apple SD Gothic Neo", sans-serif';
+      ctx.fillText(
+        `총 예약: ${totalReserved}명 / ${MAX_TOTAL_QUOTA}명 (잔여 ${Math.max(0, MAX_TOTAL_QUOTA - totalReserved)}명)   ·   총 예약 건수: ${bookings.length}건`,
+        84,
+        182
+      );
+
+      ctx.font = 'bold 21px "Malgun Gothic", "Apple SD Gothic Neo", sans-serif';
+      ctx.fillText('1. 실별 인원 현황', 60, 256);
+
+      const boxW = (width - 160) / 3;
+      roomStats.forEach((st, i) => {
+        const bx = 60 + i * (boxW + 20);
+        const by = 272;
+        ctx.fillStyle = '#f1f5f9';
+        ctx.fillRect(bx, by, boxW, 88);
+        ctx.strokeStyle = '#cbd5e1';
+        ctx.strokeRect(bx, by, boxW, 88);
+
+        ctx.fillStyle = '#0f172a';
+        ctx.font = 'bold 18px "Malgun Gothic", "Apple SD Gothic Neo", sans-serif';
+        ctx.fillText(`${st.name} (정원 ${st.capacity}명)`, bx + 14, by + 32);
+
+        ctx.fillStyle = '#1d4ed8';
+        ctx.font = 'bold 18px "Malgun Gothic", "Apple SD Gothic Neo", sans-serif';
+        ctx.fillText(`예약 ${st.used}명  |  잔여 ${st.left}명`, bx + 14, by + 66);
+      });
+
+      const tableTop = 398;
+      ctx.fillStyle = '#0f172a';
+      ctx.font = 'bold 21px "Malgun Gothic", "Apple SD Gothic Neo", sans-serif';
+      ctx.fillText('2. 예약 상세 내역', 60, tableTop);
+
+      const headY = tableTop + 16;
+      ctx.fillStyle = '#e2e8f0';
+      ctx.fillRect(60, headY, width - 120, 42);
+
+      const cols = [
+        { title: '예약날짜', x: 76 },
+        { title: '식사시간', x: 225 },
+        { title: '접수시각', x: 345 },
+        { title: '실(구역)', x: 465 },
+        { title: '부서/소속', x: 710 },
+        { title: '예약자', x: 920 },
+        { title: '인원', x: 1080 }
+      ];
+
+      ctx.fillStyle = '#0f172a';
+      ctx.font = 'bold 17px "Malgun Gothic", "Apple SD Gothic Neo", sans-serif';
+      cols.forEach(c => ctx.fillText(c.title, c.x, headY + 27));
+
+      const bodyY = headY + 42;
+      if (bookings.length === 0) {
+        ctx.fillStyle = '#64748b';
+        ctx.font = '18px "Malgun Gothic", "Apple SD Gothic Neo", sans-serif';
+        ctx.fillText('등록된 예약 내역이 없습니다.', 76, bodyY + 34);
+      } else {
+        bookings.forEach((b, idx) => {
+          const ry = bodyY + idx * rowHeight;
+          ctx.fillStyle = idx % 2 === 0 ? '#ffffff' : '#f8fafc';
+          ctx.fillRect(60, ry, width - 120, rowHeight);
+          ctx.strokeStyle = '#e2e8f0';
+          ctx.lineWidth = 1;
+          ctx.strokeRect(60, ry, width - 120, rowHeight);
+
+          ctx.fillStyle = '#1e293b';
+          ctx.font = '17px "Malgun Gothic", "Apple SD Gothic Neo", sans-serif';
+          ctx.fillText(String(b.bookingDate || reportDate), cols[0].x, ry + 27);
+          ctx.fillText(String(b.mealTime || '12:00'), cols[1].x, ry + 27);
+          ctx.fillText(String(b.timeStr || ''), cols[2].x, ry + 27);
+          ctx.fillText(String(roomNameMap[b.roomId] || b.roomId), cols[3].x, ry + 27);
+          ctx.fillText(String(b.dept || ''), cols[4].x, ry + 27);
+          ctx.fillText(String(b.name || ''), cols[5].x, ry + 27);
+          ctx.fillText(`${Number(b.headcount)}명`, cols[6].x, ry + 27);
+        });
+      }
+
+      return canvas;
+    }
+
+    function createPdfBlobFromCanvas(canvas) {
+      const dataUrl = canvas.toDataURL('image/jpeg', 0.92);
+      const base64 = dataUrl.split(',')[1];
+      const binary = atob(base64);
+      const jpgBytes = new Uint8Array(binary.length);
+      for (let i = 0; i < binary.length; i++) {
+        jpgBytes[i] = binary.charCodeAt(i);
+      }
+
+      const pageW = 595.28;
+      const pageH = 841.89;
+      const margin = 28;
+      const maxW = pageW - margin * 2;
+      const maxH = pageH - margin * 2;
+      const imgAspect = canvas.width / canvas.height;
+      let drawW = maxW;
+      let drawH = drawW / imgAspect;
+      if (drawH > maxH) {
+        drawH = maxH;
+        drawW = drawH * imgAspect;
+      }
+      const drawX = margin + (maxW - drawW) / 2;
+      const drawY = pageH - margin - drawH;
+
+      const encoder = new TextEncoder();
+      const chunks = [];
+      const offsets = [0];
+      let byteLength = 0;
+
+      function pushString(str) {
+        const bytes = encoder.encode(str);
+        chunks.push(bytes);
+        byteLength += bytes.length;
+      }
+
+      function pushBytes(bytes) {
+        chunks.push(bytes);
+        byteLength += bytes.length;
+      }
+
+      function startObj(objNum) {
+        offsets[objNum] = byteLength;
+        pushString(`${objNum} 0 obj\n`);
+      }
+
+      function endObj() {
+        pushString(`endobj\n`);
+      }
+
+      pushString('%PDF-1.4\n');
+
+      startObj(1);
+      pushString('<< /Type /Catalog /Pages 2 0 R >>\n');
+      endObj();
+
+      startObj(2);
+      pushString('<< /Type /Pages /Kids [3 0 R] /Count 1 >>\n');
+      endObj();
+
+      startObj(3);
+      pushString(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${pageW.toFixed(2)} ${pageH.toFixed(2)}] /Resources << /XObject << /Im0 4 0 R >> >> /Contents 5 0 R >>\n`);
+      endObj();
+
+      startObj(4);
+      pushString(`<< /Type /XObject /Subtype /Image /Width ${canvas.width} /Height ${canvas.height} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${jpgBytes.length} >>\nstream\n`);
+      pushBytes(jpgBytes);
+      pushString('\nendstream\n');
+      endObj();
+
+      const contentStream = `q\n${drawW.toFixed(2)} 0 0 ${drawH.toFixed(2)} ${drawX.toFixed(2)} ${drawY.toFixed(2)} cm\n/Im0 Do\nQ\n`;
+      const contentBytes = encoder.encode(contentStream);
+      startObj(5);
+      pushString(`<< /Length ${contentBytes.length} >>\nstream\n`);
+      pushBytes(contentBytes);
+      pushString('endstream\n');
+      endObj();
+
+      const xrefStart = byteLength;
+      pushString(`xref\n0 6\n`);
+      pushString('0000000000 65535 f \n');
+      for (let i = 1; i <= 5; i++) {
+        pushString(`${String(offsets[i]).padStart(10, '0')} 00000 n \n`);
+      }
+      pushString(`trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n${xrefStart}\n%%EOF`);
+
+      return new Blob(chunks, { type: 'application/pdf' });
+    }
+
+    document.getElementById('downloadPdfBtn').addEventListener('click', () => {
+      const selectedDate = getSelectedDateStr();
+      const dayBookings = loadBookings().filter(b => (b.bookingDate || getTodayDateStr()) === selectedDate);
+      const canvas = renderReportToCanvas(dayBookings, selectedDate);
+      const pdfBlob = createPdfBlobFromCanvas(canvas);
+      const url = URL.createObjectURL(pdfBlob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `횡성군청_구내식당_예약현황_${selectedDate}.pdf`;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      showToast(`${selectedDate} 예약 현황 PDF 파일이 다운로드되었습니다.`);
+    });
+
+    document.getElementById('bookingDateInput').value = getTodayDateStr();
+    initMealTimeOptions();
+    initRoomControls();
+    renderAll();
+    setInterval(() => {
+      if (document.getElementById('simMode').value === 'live') {
+        renderAll();
+      }
+    }, 30000);
+  </script>
 </body>
 </html>
