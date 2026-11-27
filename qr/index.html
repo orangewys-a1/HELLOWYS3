@@ -1,0 +1,578 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>QR 만들기 · 읽기</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet" />
+  <!-- QR 생성 및 인식 외부 라이브러리 -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
+  <style>
+    :root {
+      --bg: #f6f8fc;
+      --panel: #ffffff;
+      --band: #0b1f4b;
+      --ink: #0b1630;
+      --muted: #55607a;
+      --line: #d5dbe8;
+      --acc: #e0115f;
+      --soft-acc: #fde7ef;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: "Noto Sans KR", -apple-system, BlinkMacSystemFont, sans-serif;
+      line-height: 1.5;
+      display: flex;
+      flex-direction: column;
+    }
+    header {
+      background: var(--band);
+      color: #ffffff;
+      padding: 24px 20px;
+    }
+    .wrap {
+      max-width: 640px;
+      width: 100%;
+      margin: 0 auto;
+    }
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+    .back-link {
+      color: #ffd6e6;
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .back-link:hover { text-decoration: underline; }
+    h1 {
+      margin: 0;
+      font-size: 24px;
+      font-weight: 900;
+    }
+    header p {
+      margin: 4px 0 0;
+      color: #dbe4fa;
+      font-size: 14px;
+    }
+    main {
+      flex: 1;
+      padding: 24px 20px 48px;
+    }
+    /* 탭 메뉴 */
+    .tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: #e6ecf8;
+      padding: 5px;
+      border-radius: 12px;
+      margin-bottom: 20px;
+    }
+    .tab-btn {
+      border: none;
+      background: transparent;
+      padding: 12px;
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--muted);
+      border-radius: 9px;
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 0.15s ease;
+    }
+    .tab-btn.active {
+      background: #ffffff;
+      color: var(--band);
+      box-shadow: 0 2px 8px rgba(11, 31, 75, 0.12);
+    }
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 24px;
+      box-shadow: 0 4px 16px -10px rgba(11, 31, 75, 0.2);
+      display: none;
+    }
+    .panel.active { display: block; }
+    label {
+      display: block;
+      font-size: 14px;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+    input[type="text"], input[type="url"] {
+      width: 100%;
+      padding: 12px 14px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      font-size: 15px;
+      font-family: inherit;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+    input[type="text"]:focus {
+      border-color: var(--acc);
+    }
+    .options-row {
+      display: flex;
+      gap: 16px;
+      margin-top: 14px;
+      flex-wrap: wrap;
+    }
+    .opt-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--muted);
+    }
+    input[type="color"] {
+      width: 32px;
+      height: 32px;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      padding: 2px;
+      cursor: pointer;
+      background: #fff;
+    }
+    /* QR 결과 영역 */
+    .qr-preview-box {
+      margin-top: 24px;
+      padding: 24px;
+      background: var(--bg);
+      border: 1px dashed var(--line);
+      border-radius: 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 260px;
+    }
+    #qrcode {
+      padding: 14px;
+      background: #ffffff;
+      border-radius: 10px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    #qrcode img, #qrcode canvas {
+      display: block;
+      max-width: 100%;
+      height: auto;
+    }
+    .placeholder-text {
+      color: var(--muted);
+      font-size: 14px;
+      text-align: center;
+    }
+    .btn-group {
+      display: flex;
+      gap: 10px;
+      margin-top: 18px;
+      width: 100%;
+    }
+    .btn {
+      flex: 1;
+      padding: 12px 16px;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      border: 1px solid var(--line);
+      background: #ffffff;
+      color: var(--ink);
+      font-family: inherit;
+      text-align: center;
+      text-decoration: none;
+      transition: all 0.15s;
+    }
+    .btn:hover:not(:disabled) {
+      border-color: var(--band);
+      background: #f0f4fc;
+    }
+    .btn.primary {
+      background: var(--acc);
+      color: #ffffff;
+      border-color: var(--acc);
+    }
+    .btn.primary:hover:not(:disabled) {
+      background: #c20e51;
+    }
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+    /* QR 읽기 드롭존 */
+    .drop-zone {
+      border: 2px dashed #b9c4dc;
+      border-radius: 14px;
+      padding: 36px 20px;
+      text-align: center;
+      background: var(--bg);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .drop-zone:hover, .drop-zone.dragover {
+      border-color: var(--acc);
+      background: var(--soft-acc);
+    }
+    .drop-icon {
+      font-size: 32px;
+      margin-bottom: 8px;
+    }
+    .drop-title {
+      font-size: 15px;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+    .drop-sub {
+      font-size: 13px;
+      color: var(--muted);
+    }
+    #uploaded-preview {
+      max-width: 180px;
+      max-height: 180px;
+      margin: 16px auto 0;
+      border-radius: 8px;
+      border: 1px solid var(--line);
+      display: none;
+    }
+    .result-box {
+      margin-top: 20px;
+      padding: 18px;
+      background: #f0f4fc;
+      border: 1px solid #c7d5f0;
+      border-radius: 12px;
+      display: none;
+    }
+    .result-box.error {
+      background: #fff2f5;
+      border-color: #f5b8c8;
+      color: #b00d49;
+    }
+    .result-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--band);
+      margin-bottom: 6px;
+    }
+    .result-text {
+      font-size: 15px;
+      font-weight: 700;
+      word-break: break-all;
+      background: #ffffff;
+      padding: 12px;
+      border-radius: 8px;
+      border: 1px solid var(--line);
+    }
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--band);
+      color: #fff;
+      padding: 10px 18px;
+      border-radius: 99px;
+      font-size: 13px;
+      font-weight: 700;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s;
+      z-index: 99;
+    }
+    .toast.show { opacity: 1; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <div class="top-bar">
+        <a class="back-link" href="../">← 전체 웹앱 목록으로</a>
+      </div>
+      <h1>QR 만들기 · 읽기</h1>
+      <p>링크를 입력하면 바로 QR이 생성되고, QR 이미지를 올리면 링크를 읽어줍니다.</p>
+    </div>
+  </header>
+
+  <main>
+    <div class="wrap">
+      <!-- 탭 버튼 -->
+      <div class="tabs" role="tablist">
+        <button class="tab-btn active" id="tab-create" onclick="switchTab('create')">QR 생성하기</button>
+        <button class="tab-btn" id="tab-read" onclick="switchTab('read')">QR 이미지 읽기</button>
+      </div>
+
+      <!-- 1. QR 생성 패널 -->
+      <section class="panel active" id="panel-create">
+        <label for="qr-input">연결할 링크(URL) 또는 텍스트</label>
+        <input
+          type="text"
+          id="qr-input"
+          placeholder="https://example.com 주소를 입력하세요"
+          autocomplete="off"
+        />
+
+        <div class="options-row">
+          <div class="opt-item">
+            <span>QR 색상</span>
+            <input type="color" id="qr-fg" value="#0b1630" />
+          </div>
+          <div class="opt-item">
+            <span>배경 색상</span>
+            <input type="color" id="qr-bg" value="#ffffff" />
+          </div>
+        </div>
+
+        <div class="qr-preview-box">
+          <div id="qrcode" style="display: none;"></div>
+          <p class="placeholder-text" id="qr-placeholder">
+            위 입력창에 주소를 입력하거나 붙여넣으면<br />QR 코드가 자동으로 생성됩니다.
+          </p>
+        </div>
+
+        <div class="btn-group">
+          <button class="btn" id="btn-copy-img" onclick="copyQrImage()" disabled>이미지 복사</button>
+          <button class="btn primary" id="btn-download" onclick="downloadQrImage()" disabled>PNG 저장하기</button>
+        </div>
+      </section>
+
+      <!-- 2. QR 읽기 패널 -->
+      <section class="panel" id="panel-read">
+        <label>QR 코드 이미지 업로드</label>
+        <div class="drop-zone" id="drop-zone" onclick="document.getElementById('file-input').click()">
+          <div class="drop-icon">🖼️</div>
+          <div class="drop-title">클릭하여 이미지 선택 또는 여기로 드래그</div>
+          <div class="drop-sub">스크린샷 복사 후 Ctrl+V(붙여넣기)도 지원합니다</div>
+          <input type="file" id="file-input" accept="image/*" hidden />
+          <img id="uploaded-preview" alt="업로드된 QR 미리보기" />
+        </div>
+
+        <div class="result-box" id="read-result-box">
+          <div class="result-label" id="read-result-label">인식된 내용</div>
+          <div class="result-text" id="read-result-text"></div>
+          <div class="btn-group" id="read-actions">
+            <button class="btn" onclick="copyDecodedText()">내용 복사</button>
+            <a class="btn primary" id="btn-open-link" href="#" target="_blank" rel="noopener noreferrer">링크 바로 열기 ↗</a>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <canvas id="decode-canvas" hidden></canvas>
+  <div class="toast" id="toast">알림 메시지</div>
+
+  <script>
+    const qrInput = document.getElementById("qr-input");
+    const qrFg = document.getElementById("qr-fg");
+    const qrBg = document.getElementById("qr-bg");
+    const qrContainer = document.getElementById("qrcode");
+    const qrPlaceholder = document.getElementById("qr-placeholder");
+    const btnCopyImg = document.getElementById("btn-copy-img");
+    const btnDownload = document.getElementById("btn-download");
+
+    function showToast(msg) {
+      const toast = document.getElementById("toast");
+      toast.textContent = msg;
+      toast.classList.add("show");
+      setTimeout(() => toast.classList.remove("show"), 2200);
+    }
+
+    // 탭 전환
+    function switchTab(tab) {
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+      document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
+      document.getElementById("tab-" + tab).classList.add("active");
+      document.getElementById("panel-" + tab).classList.add("active");
+    }
+
+    // 자동 QR 생성
+    function generateQR() {
+      const text = qrInput.value.trim();
+      qrContainer.innerHTML = "";
+
+      if (!text) {
+        qrContainer.style.display = "none";
+        qrPlaceholder.style.display = "block";
+        btnCopyImg.disabled = true;
+        btnDownload.disabled = true;
+        return;
+      }
+
+      qrContainer.style.display = "flex";
+      qrPlaceholder.style.display = "none";
+
+      new QRCode(qrContainer, {
+        text: text,
+        width: 240,
+        height: 240,
+        colorDark: qrFg.value,
+        colorLight: qrBg.value,
+        correctLevel: QRCode.CorrectLevel.H
+      });
+
+      btnCopyImg.disabled = false;
+      btnDownload.disabled = false;
+    }
+
+    qrInput.addEventListener("input", generateQR);
+    qrFg.addEventListener("input", generateQR);
+    qrBg.addEventListener("input", generateQR);
+
+    // 여백 포함 고해상도 캔버스 생성 (저장 및 복사용)
+    function getExportCanvas() {
+      const sourceCanvas = qrContainer.querySelector("canvas");
+      if (!sourceCanvas) return null;
+
+      const size = 512;
+      const padding = 36;
+      const out = document.createElement("canvas");
+      out.width = size;
+      out.height = size;
+      const ctx = out.getContext("2d");
+
+      ctx.fillStyle = qrBg.value;
+      ctx.fillRect(0, 0, size, size);
+      ctx.imageSmoothingEnabled = false;
+      ctx.drawImage(sourceCanvas, padding, padding, size - padding * 2, size - padding * 2);
+      return out;
+    }
+
+    function downloadQrImage() {
+      const canvas = getExportCanvas();
+      if (!canvas) return;
+      const link = document.createElement("a");
+      link.download = "qrcode.png";
+      link.href = canvas.toDataURL("image/png");
+      link.click();
+      showToast("QR 코드가 PNG로 저장되었습니다.");
+    }
+
+    async function copyQrImage() {
+      const canvas = getExportCanvas();
+      if (!canvas) return;
+      try {
+        canvas.toBlob(async (blob) => {
+          await navigator.clipboard.write([
+            new ClipboardItem({ "image/png": blob })
+          ]);
+          showToast("QR 이미지가 클립보드에 복사되었습니다.");
+        });
+      } catch (e) {
+        showToast("브라우저 보안 설정으로 이미지 복사가 제한되었습니다.");
+      }
+    }
+
+    // QR 이미지 읽기 로직
+    const fileInput = document.getElementById("file-input");
+    const dropZone = document.getElementById("drop-zone");
+    const uploadedPreview = document.getElementById("uploaded-preview");
+    const decodeCanvas = document.getElementById("decode-canvas");
+    const resultBox = document.getElementById("read-result-box");
+    const resultLabel = document.getElementById("read-result-label");
+    const resultText = document.getElementById("read-result-text");
+    const readActions = document.getElementById("read-actions");
+    const btnOpenLink = document.getElementById("btn-open-link");
+
+    function processImageFile(file) {
+      if (!file || !file.type.startsWith("image/")) return;
+
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        const img = new Image();
+        img.onload = function () {
+          uploadedPreview.src = e.target.result;
+          uploadedPreview.style.display = "block";
+
+          const ctx = decodeCanvas.getContext("2d", { willReadFrequently: true });
+          decodeCanvas.width = img.width;
+          decodeCanvas.height = img.height;
+          ctx.drawImage(img, 0, 0, img.width, img.height);
+
+          const imageData = ctx.getImageData(0, 0, decodeCanvas.width, decodeCanvas.height);
+          const code = jsQR(imageData.data, imageData.width, imageData.height, {
+            inversionAttempts: "attemptBoth"
+          });
+
+          resultBox.style.display = "block";
+          if (code && code.data) {
+            resultBox.classList.remove("error");
+            resultLabel.textContent = "✅ QR 코드 인식 성공";
+            resultText.textContent = code.data;
+            readActions.style.display = "flex";
+
+            // URL 형식인지 확인 후 링크 버튼 활성화
+            const trimmed = code.data.trim();
+            if (/^https?:\/\//i.test(trimmed)) {
+              btnOpenLink.href = trimmed;
+              btnOpenLink.style.display = "inline-block";
+            } else if (/^[a-zA-Z0-9-]+\.[a-zA-Z]{2,}/.test(trimmed)) {
+              btnOpenLink.href = "https://" + trimmed;
+              btnOpenLink.style.display = "inline-block";
+            } else {
+              btnOpenLink.style.display = "none";
+            }
+          } else {
+            resultBox.classList.add("error");
+            resultLabel.textContent = "⚠️ 인식 실패";
+            resultText.textContent = "이미지에서 QR 코드를 찾지 못했습니다. 더 선명한 이미지를 올려주세요.";
+            readActions.style.display = "none";
+          }
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    fileInput.addEventListener("change", (e) => {
+      if (e.target.files[0]) processImageFile(e.target.files[0]);
+    });
+
+    // 드래그 앤 드롭 이벤트
+    dropZone.addEventListener("dragover", (e) => {
+      e.preventDefault();
+      dropZone.classList.add("dragover");
+    });
+    dropZone.addEventListener("dragleave", () => {
+      dropZone.classList.remove("dragover");
+    });
+    dropZone.addEventListener("drop", (e) => {
+      e.preventDefault();
+      dropZone.classList.remove("dragover");
+      if (e.dataTransfer.files[0]) processImageFile(e.dataTransfer.files[0]);
+    });
+
+    // 클립보드 이미지 붙여넣기(Ctrl+V) 지원
+    window.addEventListener("paste", (e) => {
+      const items = e.clipboardData?.items;
+      if (!items) return;
+      for (const item of items) {
+        if (item.type.startsWith("image/")) {
+          switchTab("read");
+          processImageFile(item.getAsFile());
+          break;
+        }
+      }
+    });
+
+    function copyDecodedText() {
+      navigator.clipboard.writeText(resultText.textContent).then(() => {
+        showToast("인식된 링크가 복사되었습니다.");
+      });
+    }
+  </script>
+</body>
+</html>
